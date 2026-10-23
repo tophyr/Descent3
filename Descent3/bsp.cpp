@@ -729,6 +729,7 @@ void DestroyBSPTree(bsptree *tree) {
   LOG_INFO << "Destroying bsptree!";
   std::unique_ptr<bspnode> root(tree->root);
   DestroyBSPNode(root);
+  tree->root = nullptr;
   BSP_initted = 0;
 }
 
