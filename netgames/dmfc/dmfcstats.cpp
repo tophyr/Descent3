@@ -302,12 +302,15 @@ bool CDmfcStats::Initialize(tDmfcStatsInit *init_info) {
 error_init:
   if (m_GameName) {
     free(m_GameName);
+    m_GameName = nullptr;
   }
   if (m_PLColInfo) {
     free(m_PLColInfo);
+    m_PLColInfo = nullptr;
   }
   if (m_DColInfo) {
     free(m_DColInfo);
+    m_DColInfo = nullptr;
   }
   return false;
 }
