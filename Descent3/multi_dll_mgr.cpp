@@ -725,7 +725,7 @@ void CallMultiDLL(int eventnum) {
 }
 void SetUITextItemText(UITextItem *uit, char *newtext, uint32_t color) {
   // This function is currently broken!
-  strcpy(uit->m_Text, newtext);
+  strcpy(uit->m_Text.get(), newtext);
   uit->set_color(color);
 }
 UIObject *NewUIWindowCreate(int x, int y, int w, int h, int flags) {
