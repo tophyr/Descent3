@@ -1169,6 +1169,7 @@ int ObjInit(object *objp, int type, int id, int handle, vector *pos, float creat
   (void)objp->lighting_info.release();
   (void)objp->effect_info.release();
   (void)objp->attach_children.release();
+  (void)objp->osiris_script.release();
   *objp = object{};
   memset(&objp->mtype, 0, sizeof(objp->mtype));
   memset(&objp->ctype, 0, sizeof(objp->ctype));
@@ -1180,7 +1181,7 @@ int ObjInit(object *objp, int type, int id, int handle, vector *pos, float creat
   objp->pos = objp->last_pos = *pos;
   objp->parent_handle = parent_handle;
   objp->creation_time = creation_time;
-  objp->osiris_script = nullptr;
+  objp->osiris_script.reset();
   // Initialize some general stuff
   objp->roomnum = -1;
   objp->orient = Identity_matrix;
