@@ -1069,7 +1069,6 @@ bool LoadMission(const std::filesystem::path& mssn) {
         }
       } else if (!stricmp(command, "HOG")) {
         if (curlvlnum == 0) {
-          (void)msn->hog.release(); // a repeated HOG line leaks the earlier value
           msn->hog = mem_strdup_unique(operand);
         } else {
           msn->levels[curlvlnum - 1].flags |= LVLFLAG_SPECIALHOG;
