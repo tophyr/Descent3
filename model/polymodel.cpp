@@ -1307,10 +1307,6 @@ int ReadNewModelFile(int polynum, CFILE *infile) {
       int nverts = cf_ReadInt(infile);
       ASSERT(nverts < MAX_POLYGON_VECS);
 
-      // a repeated SOBJ chunk for this submodel leaks its earlier arrays
-      (void)pm->submodel[n].verts.release();
-      (void)pm->submodel[n].vertnorms.release();
-      (void)pm->submodel[n].alpha.release();
       if (nverts) {
         pm->submodel[n].verts = std::make_unique<vector[]>(nverts);
         pm->submodel[n].vertnorms = std::make_unique<vector[]>(nverts);
@@ -1363,9 +1359,6 @@ int ReadNewModelFile(int polynum, CFILE *infile) {
       int nfaces = cf_ReadInt(infile);
       pm->submodel[n].num_faces = nfaces;
 
-      (void)pm->submodel[n].faces.release();
-      (void)pm->submodel[n].face_min.release();
-      (void)pm->submodel[n].face_max.release();
       if (nfaces) {
         pm->submodel[n].faces = std::make_unique<polyface[]>(nfaces);
         pm->submodel[n].face_min = std::make_unique<vector[]>(nfaces);
@@ -1413,9 +1406,6 @@ int ReadNewModelFile(int polynum, CFILE *infile) {
       }
 
       // Allocate our space
-      (void)sm->vertnum_memory.release();
-      (void)sm->u_memory.release();
-      (void)sm->v_memory.release();
       if (current_count) {
         sm->vertnum_memory = std::make_unique<int16_t[]>(current_count);
         sm->u_memory = std::make_unique<float[]>(current_count);
