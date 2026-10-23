@@ -20,6 +20,8 @@
 #define _MATCEN_H_
 
 #include <cstdint>
+#include <memory>
+
 #include "cfile.h"
 #include "vecmat.h"
 #include "matcen_external.h"
@@ -201,7 +203,7 @@ public:
   void Reset();
 };
 
-extern matcen *Matcen[MAX_MATCENS];
+extern std::unique_ptr<matcen> Matcen[MAX_MATCENS];
 int FindMatcenIndex(const char *name);
 int CreateMatcen(const char *name, bool *f_name_changed);
 void InitMatcens();
