@@ -1254,10 +1254,8 @@ int mng_GetGuaranteedTexturePage(char *name, CFILE *infile) {
   // Not in memory.  Load it from the table file.  Start searching from the
   // current spot in the open table file
   int ret = mng_FindSpecificTexPage(name, texpage.get(), infile ? infile->position : 0);
-  if (!ret) {
-    (void)texpage.release(); // leaked here
+  if (!ret)
     return -1;
-  }
 
   // We've found it in the table file, now load it.
   ret = mng_SetAndLoadTexture(texpage.get(), infile);
