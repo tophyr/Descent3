@@ -943,7 +943,7 @@ void DoRadiosityForRooms() {
 
   // Allocate enough memory to hold all surfaces
 
-  Light_surfaces = std::unique_ptr<rad_surface[]>(new rad_surface[facecount]);
+  Light_surfaces = std::make_unique<rad_surface[]>(facecount);
 
   // Set initial surface properties
   max_index = surface_index = 0;
@@ -1177,7 +1177,7 @@ void DoRadiosityForCurrentRoom(room *rp) {
 
   // Allocate enough memory to hold all surfaces
 
-  Light_surfaces = std::unique_ptr<rad_surface[]>(new rad_surface[facecount]);
+  Light_surfaces = std::make_unique<rad_surface[]>(facecount);
 
   // Set initial surface properties
   max_index = surface_index = 0;
@@ -1817,7 +1817,7 @@ void DoRadiosityForTerrain() {
   terrain_sums[0] = std::make_unique<spectra[]>(TERRAIN_WIDTH * TERRAIN_DEPTH);
   terrain_sums[1] = std::make_unique<spectra[]>(TERRAIN_WIDTH * TERRAIN_DEPTH);
 
-  Light_surfaces = std::unique_ptr<rad_surface[]>(new rad_surface[total_surfaces]);
+  Light_surfaces = std::make_unique<rad_surface[]>(total_surfaces);
 
   // Setup radiosity surfaces
   if (!Ignore_terrain) {
