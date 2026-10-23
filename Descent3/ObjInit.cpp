@@ -742,14 +742,14 @@ int ObjInitGeneric(object *objp, bool reinit) {
 #ifdef EDITOR
     if (GetFunctionMode() == EDITOR_MODE)
       OutrageMessageBox("Object %d (\"%s\") had ID %d which no longer exists.  Changing to %d, \"%s\".", OBJNUM(objp),
-                        objp->name ? objp->name : "<no name>", objp->id, i, obj_info->name);
+                        objp->name ? objp->name.get() : "<no name>", objp->id, i, obj_info->name);
 #endif
   }
   if (obj_info->type != objp->type) {
 #ifdef EDITOR
     if (GetFunctionMode() == EDITOR_MODE)
       OutrageMessageBox("Object %d (\"%s\"), type name \"%s\", changed from type %s to %s", OBJNUM(objp),
-                        objp->name ? objp->name : "<no name>", obj_info->name, Object_type_names[objp->type],
+                        objp->name ? objp->name.get() : "<no name>", obj_info->name, Object_type_names[objp->type],
                         Object_type_names[obj_info->type]);
 #endif
     objp->type = obj_info->type;
@@ -1169,6 +1169,9 @@ int ObjInit(object *objp, int type, int id, int handle, vector *pos, float creat
   // Zero out object structure to keep weird bugs from happening in uninitialized fields.
   // I hate doing this because it seems sloppy, but it's probably better to do it
   // (The unions are zeroed explicitly because value-initialization only zeroes their first member.)
+  // A slot killed by setting its type to OBJ_NONE can still point at what it owned; those pointers are
+  // dropped here without being freed.
+  (void)objp->name.release();
   *objp = object{};
   memset(&objp->mtype, 0, sizeof(objp->mtype));
   memset(&objp->ctype, 0, sizeof(objp->ctype));
@@ -1191,7 +1194,7 @@ int ObjInit(object *objp, int type, int id, int handle, vector *pos, float creat
   objp->change_flags = 0;
   objp->generic_nonvis_flags = 0;
   objp->generic_sent_nonvis = 0;
-  objp->name = nullptr;
+  objp->name.reset();
   objp->custom_default_script_name = nullptr;
   objp->custom_default_module_name = nullptr;
   objp->contains_type = -1;
