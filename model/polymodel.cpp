@@ -1677,20 +1677,14 @@ int ReadNewModelFile(int polynum, CFILE *infile) {
           pm->submodel[i].num_key_angles = nframes;
         }
 
-        // a repeated animation chunk leaks the earlier arrays
-        (void)pm->submodel[i].keyframe_axis.release();
-        (void)pm->submodel[i].keyframe_angles.release();
-        (void)pm->submodel[i].keyframe_matrix.release();
         pm->submodel[i].keyframe_axis = std::make_unique<vector[]>(pm->submodel[i].num_key_angles + 1);
         pm->submodel[i].keyframe_angles = std::make_unique<int[]>(pm->submodel[i].num_key_angles + 1);
         pm->submodel[i].keyframe_matrix = std::make_unique<matrix[]>(pm->submodel[i].num_key_angles + 1);
         if (timed) {
-          (void)pm->submodel[i].rot_start_time.release();
           pm->submodel[i].rot_start_time = std::make_unique<int[]>(pm->submodel[i].num_key_angles + 1);
 
           int num_ticks = (pm->submodel[i].rot_track_max - pm->submodel[i].rot_track_min);
 
-          (void)pm->submodel[i].tick_ang_remap.release();
           if (num_ticks > 0) {
             pm->submodel[i].tick_ang_remap = std::make_unique<uint16_t[]>(num_ticks);
           } else {
@@ -1757,8 +1751,6 @@ int ReadNewModelFile(int polynum, CFILE *infile) {
 
           int num_ticks = (pm->submodel[i].pos_track_max - pm->submodel[i].pos_track_min);
 
-          // a repeated POS_ANIM chunk leaks the earlier arrays
-          (void)pm->submodel[i].tick_pos_remap.release();
           if (num_ticks > 0) {
             pm->submodel[i].tick_pos_remap = std::make_unique<uint16_t[]>(num_ticks);
           } else {
@@ -1768,11 +1760,9 @@ int ReadNewModelFile(int polynum, CFILE *infile) {
         } else
           pm->submodel[i].num_key_pos = nframes;
 
-        (void)pm->submodel[i].keyframe_pos.release();
         pm->submodel[i].keyframe_pos = std::make_unique<vector[]>(pm->submodel[i].num_key_pos + 1);
 
         if (timed) {
-          (void)pm->submodel[i].pos_start_time.release();
           pm->submodel[i].pos_start_time = std::make_unique<int[]>(pm->submodel[i].num_key_pos + 1);
         }
 
