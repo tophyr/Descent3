@@ -147,7 +147,6 @@ public:
   std::unique_ptr<tLayoutScreen[]> layouts;
   int num_layouts;
   CBriefEdit(CWnd *pParent = nullptr); // standard constructor
-  ~CBriefEdit() { (void)layouts.release(); } // only OnOK frees the layouts
   void ParseLayoutScreenFile(char *filename);
   void SetLayoutBitmap(char *filename);
   bool has_changed;
