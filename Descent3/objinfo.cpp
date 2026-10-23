@@ -386,17 +386,8 @@ void RemapStaticIDs() {
         f_ai = true;
       int new_index = AllocObjectID(Object_info[i].type, f_anim, f_weapons, f_ai);
       if (new_index >= 0) { // DAJ -1FIX
-        // The blocks AllocObjectID made for the new slot are dropped, not freed
-        (void)Object_info[new_index].ai_info.release();
-        (void)Object_info[new_index].static_wb.release();
-        (void)Object_info[new_index].anim.release();
         Object_info[new_index] = std::move(Object_info[i]);
         RemapObjects(i, new_index);
-      } else {
-        // This slot's blocks are dropped, not freed, when the static ID is moved in below
-        (void)Object_info[i].ai_info.release();
-        (void)Object_info[i].static_wb.release();
-        (void)Object_info[i].anim.release();
       }
     }
 
