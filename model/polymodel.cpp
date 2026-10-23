@@ -1221,7 +1221,6 @@ int ReadNewModelFile(int polynum, CFILE *infile) {
       pm->n_models = cf_ReadInt(infile);
       pm->rad = cf_ReadFloat(infile);
 
-      (void)pm->submodel.release(); // a repeated OHDR chunk leaks the earlier array
       pm->submodel = std::make_unique<bsp_info[]>(pm->n_models);
 
       ReadModelVector(&pm->mins, infile);
@@ -1504,7 +1503,6 @@ int ReadNewModelFile(int polynum, CFILE *infile) {
     }
 
     case ID_GPNT:
-      (void)pm->gun_slots.release(); // a repeated GPNT chunk leaks the earlier array
       pm->n_guns = cf_ReadInt(infile);
       pm->gun_slots = std::make_unique<w_bank[]>(pm->n_guns);
 
@@ -1524,7 +1522,6 @@ int ReadNewModelFile(int polynum, CFILE *infile) {
       break;
 
     case ID_ATTACH:
-      (void)pm->attach_slots.release(); // a repeated ATTACH chunk leaks the earlier array
       pm->n_attach = cf_ReadInt(infile);
       if (pm->n_attach) {
         pm->attach_slots = std::make_unique<a_bank[]>(pm->n_attach);
@@ -1576,7 +1573,6 @@ int ReadNewModelFile(int polynum, CFILE *infile) {
       int j;
 
       // Get the number of weapon batteries on this object
-      (void)pm->poly_wb.release(); // a repeated WBS chunk leaks the earlier array
       pm->num_wbs = cf_ReadInt(infile);
 
       if (pm->num_wbs) {
@@ -1614,7 +1610,6 @@ int ReadNewModelFile(int polynum, CFILE *infile) {
     }
 
     case ID_GROUND:
-      (void)pm->ground_slots.release(); // a repeated GROUND chunk leaks the earlier array
       pm->n_ground = cf_ReadInt(infile);
       pm->ground_slots = std::make_unique<w_bank[]>(pm->n_ground);
 
