@@ -179,12 +179,6 @@ int dp_SelectDirectPlayConnection(char *name) {
   } else
     connection = lpAddress.get();
 
-  // Empty the table; the connection blobs are leaked, not freed
-  for (auto &c : dpconns) {
-    (void)c.conn.release();
-    memset(c.name, 0, sizeof(c.name));
-  }
-
   hr = lpDirectPlay4A->InitializeConnection(connection, 0);
 
   for (i = 0; i < MAX_DIRECTPLAY_CONNECTIONS; i++) {
@@ -583,12 +577,6 @@ int dp_GetModemChoices(char *buffer, LPDWORD size) {
     if (!connection) {
       LOG_ERROR << "Unable to find DirectPlay Modem connection.";
       return 0;
-    }
-
-    // Empty the table; the connection blobs are leaked, not freed
-    for (auto &c : dpconns) {
-      (void)c.conn.release();
-      memset(c.name, 0, sizeof(c.name));
     }
 
     hr = lpTempDP4->InitializeConnection(connection, 0);
