@@ -165,12 +165,7 @@ void InitAmbientSounds() {
 // Close down ambient sound system and free data
 static void FreeAmbientSoundData() {
   for (int p = 0; p < Num_ambient_sound_patterns; p++) {
-    if (Ambient_sound_patterns[p].num_sounds) {
-      Ambient_sound_patterns[p].sounds.reset();
-    } else {
-      // an empty array left by the editor is not freed
-      (void)Ambient_sound_patterns[p].sounds.release();
-    }
+    Ambient_sound_patterns[p].sounds.reset();
   }
 
   Num_ambient_sound_patterns = 0;
@@ -188,8 +183,6 @@ void InitAmbientSoundSystem() {
     asp *asp = &Ambient_sound_patterns[p];
 
     if (!asp->name[0]) {
-      // a deleted pattern's elements are not freed
-      (void)asp->sounds.release();
       Ambient_sound_patterns[p] = std::move(Ambient_sound_patterns[Num_ambient_sound_patterns - 1]);
       Num_ambient_sound_patterns--;
     }
