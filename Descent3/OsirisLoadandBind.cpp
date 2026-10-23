@@ -1490,7 +1490,6 @@ bool Osiris_BindScriptsToObject(object *obj) {
       LOG_ERROR.printf("OSIRIS: Unable to load module (%s) to bind to object (%s)", default_module_name, page_name);
     } else {
       // allocate the memory for the object's scripts
-      (void)obj->osiris_script.release(); // a block from an earlier bind is dropped, not freed
       obj->osiris_script = std::make_unique<tOSIRISScript>();
 
       obj->osiris_script->default_script.script_instance = nullptr;
