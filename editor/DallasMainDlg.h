@@ -1031,7 +1031,6 @@ private:
 public:
   // Construction
   CDallasMainDlg(CWnd *pParent = nullptr); // standard constructor
-  ~CDallasMainDlg() { (void)m_pDragImage.release(); } // a drag image still held here is leaked
 
   ///////////////////////////////////
   // Public Interface Data
