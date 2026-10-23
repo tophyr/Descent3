@@ -4736,9 +4736,8 @@ void DMFCBase::ReadInHostsAllowDeny(void) {
   allow_exist = (bool)(DLLcfexist(allow_fn) != 0);
   deny_exist = (bool)(DLLcfexist(deny_fn) != 0);
 
-  // lists read earlier are dropped without being freed
-  (void)m_DenyList.release();
-  (void)m_AllowList.release();
+  m_DenyList.reset();
+  m_AllowList.reset();
 
   // parse away
   if (deny_exist) {
