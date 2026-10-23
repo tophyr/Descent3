@@ -557,7 +557,6 @@ bool Cinematic_StartCine(tGameCinematic *info, const char *text_string, int came
 #endif
 
   // take the given values and setup the struct
-  (void)GameCinema.text.release(); // text left from an unstopped cinematic is leaked
   GameCinema = {};
 
   // verify passed in values
