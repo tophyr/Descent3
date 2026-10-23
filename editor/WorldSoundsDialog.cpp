@@ -1079,13 +1079,11 @@ void CWorldSoundsDialog::OnKillfocusSoundImportVolumeEdit() {
   int j = Sounds[n].sample_index;
   if (j >= 0 && SoundFiles[j].used) {
     if (SoundFiles[j].sample_16bit) {
-      GlobalFree(SoundFiles[j].sample_16bit);
-      SoundFiles[j].sample_16bit = nullptr;
+      GlobalFree(SoundFiles[j].sample_16bit.release());
     }
 
     if (SoundFiles[j].sample_8bit) {
-      GlobalFree(SoundFiles[j].sample_8bit);
-      SoundFiles[j].sample_8bit = nullptr;
+      GlobalFree(SoundFiles[j].sample_8bit.release());
     }
   }
 
