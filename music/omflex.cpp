@@ -226,10 +226,6 @@ bool OutrageMusicSeq::LoadTheme(const char *file) {
   // reopen for SECOND PASS (actual code read)
   if (!inf.Open(file, "[theme file]", OMFLex)) {
     LOG_WARNING.printf("Unable to find requested theme %s or bad file.", file);
-    // the label names are not freed on this path
-    for (int i = 0; i < n_labels; i++) {
-      (void)labels[i].name.release();
-    }
     return false;
   }
 
