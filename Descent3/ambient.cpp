@@ -164,9 +164,12 @@ void InitAmbientSounds() {
 
 // Close down ambient sound system and free data
 static void FreeAmbientSoundData() {
-  for (int p = 0; p < Num_ambient_sound_patterns; p++)
+  for (int p = 0; p < Num_ambient_sound_patterns; p++) {
     if (Ambient_sound_patterns[p].num_sounds)
       mem_free(Ambient_sound_patterns[p].sounds);
+    // the editor reuses the slot past the end for a new pattern, so leave no stale pointer there
+    Ambient_sound_patterns[p].sounds = nullptr;
+  }
 
   Num_ambient_sound_patterns = 0;
 }
@@ -184,6 +187,8 @@ void InitAmbientSoundSystem() {
 
     if (!asp->name[0]) {
       Ambient_sound_patterns[p] = std::move(Ambient_sound_patterns[Num_ambient_sound_patterns - 1]);
+      // the old last slot no longer owns the moved pattern's elements
+      Ambient_sound_patterns[Num_ambient_sound_patterns - 1].sounds = nullptr;
       Num_ambient_sound_patterns--;
     }
   }
