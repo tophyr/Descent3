@@ -1171,6 +1171,9 @@ int ObjInit(object *objp, int type, int id, int handle, vector *pos, float creat
   (void)objp->osiris_script.release();
   (void)objp->ai_info.release();
   (void)objp->dynamic_wb.release();
+  for (auto &lightmap_faces : objp->lm_object.lightmap_faces) {
+    (void)lightmap_faces.release();
+  }
   *objp = object{};
   memset(&objp->mtype, 0, sizeof(objp->mtype));
   memset(&objp->ctype, 0, sizeof(objp->ctype));

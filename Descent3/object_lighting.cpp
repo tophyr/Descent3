@@ -489,8 +489,9 @@ void ClearObjectLightmaps(object *obj) {
       }
 
       if (obj->lm_object.num_faces[Mnum]) {
-        mem_free(obj->lm_object.lightmap_faces[Mnum]);
-        obj->lm_object.lightmap_faces[Mnum] = nullptr;
+        obj->lm_object.lightmap_faces[Mnum].reset();
+      } else {
+        (void)obj->lm_object.lightmap_faces[Mnum].release(); // a zero-face array is dropped, not freed
       }
       obj->lm_object.num_faces[Mnum] = 0;
     }
@@ -532,14 +533,13 @@ void SetupObjectLightmapMemory(object *obj) {
   for (Mnum = 0; Mnum < pm->n_models; Mnum++) {
     if (IsNonRenderableSubmodel(pm, Mnum)) {
       obj->lm_object.num_faces[Mnum] = 0;
-      obj->lm_object.lightmap_faces[Mnum] = nullptr;
+      (void)obj->lm_object.lightmap_faces[Mnum].release();
       continue;
     }
 
     obj->lm_object.num_faces[Mnum] = pm->submodel[Mnum].num_faces;
-    obj->lm_object.lightmap_faces[Mnum] =
-        mem_rmalloc<lightmap_object_face>(obj->lm_object.num_faces[Mnum]);
-    ASSERT(obj->lm_object.lightmap_faces[Mnum]);
+    (void)obj->lm_object.lightmap_faces[Mnum].release(); // a leftover array is dropped, not freed
+    obj->lm_object.lightmap_faces[Mnum] = std::make_unique<lightmap_object_face[]>(obj->lm_object.num_faces[Mnum]);
 
     for (Fnum = 0; Fnum < pm->submodel[Mnum].num_faces; Fnum++) {
       lof = &obj->lm_object.lightmap_faces[Mnum][Fnum];
