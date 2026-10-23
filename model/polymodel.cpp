@@ -1580,8 +1580,7 @@ int ReadNewModelFile(int polynum, CFILE *infile) {
       pm->num_wbs = cf_ReadInt(infile);
 
       if (pm->num_wbs) {
-        // gp_index and turret_index entries past num_gps/num_turrets stay uninitialized
-        pm->poly_wb = std::unique_ptr<poly_wb_info[]>(new poly_wb_info[pm->num_wbs]);
+        pm->poly_wb = std::make_unique<poly_wb_info[]>(pm->num_wbs);
 
         // Get each individual wb info struct
         for (i = 0; i < pm->num_wbs; i++) {
