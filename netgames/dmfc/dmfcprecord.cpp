@@ -349,12 +349,11 @@ bool PRec_AssignPlayerToSlot(int pnum, int slot, player *players_array, netplaye
   if (basethis->IsMasterTrackerGame() && (basethis->Players[pnum].tracker_id)) {
     // we are in a master tracker game, so save the tracker ID
     LOG_INFO.printf("PREC: Got a PXO Player ID of %s", basethis->Players[pnum].tracker_id);
-    (void)Player_records[slot].tracker_id.release(); // a stale ID is leaked (normally there is none)
     Player_records[slot].tracker_id = std::make_unique<char[]>(strlen(basethis->Players[pnum].tracker_id) + 1);
     strcpy(Player_records[slot].tracker_id.get(), basethis->Players[pnum].tracker_id);
   } else {
     // either it's not a tracker game or the tracker_id member of players is void
-    (void)Player_records[slot].tracker_id.release(); // a stale ID is leaked (normally there is none)
+    Player_records[slot].tracker_id.reset();
   }
 
   memset(&Player_records[slot].dstats, 0, sizeof(t_dstat));
@@ -585,7 +584,6 @@ void PRec_ReceivePRecFromServer(uint8_t *data) {
     ASSERT(basethis->IsMasterTrackerGame() != 0);
     // there is tracker_id data coming in
     uint8_t len = MultiGetByte(data, &count);
-    (void)pr->tracker_id.release(); // an ID received earlier is leaked
     pr->tracker_id = std::make_unique<char[]>(len + 1);
     memcpy(pr->tracker_id.get(), &data[count], len);
     pr->tracker_id[len] = '\0';
