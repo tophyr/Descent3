@@ -1174,6 +1174,7 @@ int ObjInit(object *objp, int type, int id, int handle, vector *pos, float creat
   (void)objp->name.release();
   (void)objp->custom_default_script_name.release();
   (void)objp->custom_default_module_name.release();
+  (void)objp->lighting_info.release();
   *objp = object{};
   memset(&objp->mtype, 0, sizeof(objp->mtype));
   memset(&objp->ctype, 0, sizeof(objp->ctype));
