@@ -270,11 +270,6 @@ int opengl_MakeTextureObject(int tn) {
 }
 
 int opengl_InitCache() {
-  // A second opengl_Init without opengl_Close in between leaks the old tables.
-  (void)OpenGL_bitmap_remap.release();
-  (void)OpenGL_lightmap_remap.release();
-  (void)OpenGL_bitmap_states.release();
-  (void)OpenGL_lightmap_states.release();
 
   OpenGL_bitmap_remap = std::make_unique<uint16_t[]>(MAX_BITMAPS);
   OpenGL_lightmap_remap = std::make_unique<uint16_t[]>(MAX_LIGHTMAPS);
