@@ -898,7 +898,7 @@ void DoRadiosityForRooms() {
 
       Rooms[roomnum].volume_lights = std::make_unique<uint8_t[]>(vw * vh * vd);
 
-      Volume_elements[roomnum] = std::unique_ptr<volume_element[]>(new volume_element[vw * vh * vd]);
+      Volume_elements[roomnum] = std::make_unique<volume_element[]>(vw * vh * vd);
 
       // Now go through and find all the valid spectra points
       float cur_z = Rooms[roomnum].min_xyz.z() + .1;
