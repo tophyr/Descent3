@@ -249,11 +249,11 @@ void InitHemicube(int resolution) {
 
   // Get a surface to draw to
   rad_Hemicube.drawing_surface.create(rad_Hemicube.ff_res, rad_Hemicube.ff_res, BPP_16);
-  rad_Hemicube.vport = new grViewport(&rad_Hemicube.drawing_surface);
+  rad_Hemicube.vport = std::make_unique<grViewport>(&rad_Hemicube.drawing_surface);
 }
 
 void CloseHemicube() {
-  delete rad_Hemicube.vport;
+  rad_Hemicube.vport.reset();
   rad_Hemicube.drawing_surface.free();
 
   rad_Hemicube.depth_grid.reset();
@@ -348,7 +348,8 @@ void BuildTransform(vector *nu, vector *nv, vector *nn) {
 }
 
 void StartHemicubeDrawing() {
-  StartEditorFrame(rad_Hemicube.vport, &rad_Hemicube.view_position, &rad_Hemicube.view_matrix, Hemicube_view_zoom);
+  StartEditorFrame(rad_Hemicube.vport.get(), &rad_Hemicube.view_position, &rad_Hemicube.view_matrix,
+                   Hemicube_view_zoom);
 }
 
 int surface_colors[9000];

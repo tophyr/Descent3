@@ -33,7 +33,7 @@ struct rad_hemicube {
   rad_surface *shooting_surface;
 
   grHardwareSurface drawing_surface;
-  grViewport *vport;
+  std::unique_ptr<grViewport> vport;
   std::unique_ptr<int[]> id_grid;
   std::unique_ptr<float[]> depth_grid;
 
