@@ -1781,7 +1781,7 @@ void DoRadiosityForTerrain() {
   }
 
   for (i = 0; i < Terrain_sky.num_satellites; i++) {
-    TerrainLightSpeedup[i] = std::unique_ptr<uint8_t[]>(new uint8_t[TERRAIN_WIDTH * TERRAIN_DEPTH]);
+    TerrainLightSpeedup[i] = std::make_unique<uint8_t[]>(TERRAIN_WIDTH * TERRAIN_DEPTH);
   }
 
   if ((MessageBox(nullptr,
