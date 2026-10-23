@@ -2961,9 +2961,7 @@ void Osiris_RestoreMemoryChunks(CFILE *file) {
       memchunk->memory = std::make_unique<uint8_t[]>(memchunk->chunk_id.size);
       cf_ReadBytes(memchunk->memory.get(), memchunk->chunk_id.size, file);
 
-      // ok, the node is setup, add it to the linked list. Anything a restore handler appended after the
-      // previous chunk is dropped from the list and leaked.
-      (void)tail->release();
+      // ok, the node is setup, add it to the linked list
       *tail = std::move(newchunk);
       tail = &memchunk->next;
 
@@ -2986,6 +2984,11 @@ void Osiris_RestoreMemoryChunks(CFILE *file) {
         Osiris_CallLevelEvent(EVT_MEMRESTORE, &ei);
         break;
       };
+
+      // the restore handler may have allocated more script memory, which was appended after this chunk
+      while (*tail) {
+        tail = &(*tail)->next;
+      }
     }
   }
 }
