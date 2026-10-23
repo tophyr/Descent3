@@ -940,8 +940,8 @@ int mng_AssignTexPageToTexture(mngs_texture_page *texpage, int n, CFILE *infile)
 
   // copy our values
   CopyTextureValues(tex, &texpage->tex_struct);
-  // A page's procedural is always null, so this drops the old one without freeing it.
-  tex->procedural = texpage->tex_struct.procedural;
+  // The page has no procedural; the texture's old one is dropped without being freed.
+  (void)tex->procedural.release();
 
 // Check to see if this image differs from the one on the net
 // If so, make a local copy
