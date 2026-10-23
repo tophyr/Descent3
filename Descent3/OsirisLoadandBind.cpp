@@ -3281,7 +3281,6 @@ void Osiris_RestoreOMMS(CFILE *file) {
   // we have to rebuild the nodes
   while (cf_ReadByte(file)) {
     if (!currhash) {
-      (void)OMMS_Hash_node_root.release(); // a list left over from before the restore is leaked
       OMMS_Hash_node_root = std::make_unique<tOMMSHashNode>();
       currhash = OMMS_Hash_node_root.get();
     } else {
