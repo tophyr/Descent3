@@ -135,49 +135,44 @@ bool IsFileInGenericPage(const char *filename) {
   mngs_generic_page genericpage;
   int i;
   int j, x;
-  // A match returns while the page still owns its description, which is dropped, not freed
-  auto found = [&genericpage]() {
-    (void)genericpage.objinfo_struct.description.release();
-    return true;
-  };
 
   for (i = 0; i < MAX_OBJECT_IDS; i++) {
     if (Object_info[i].type != OBJ_NONE) {
       mng_AssignObjInfoToGenericPage(i, &genericpage);
 
       if (!stricmp(filename, genericpage.image_name))
-        return found();
+        return true;
       if (!stricmp(filename, genericpage.med_image_name))
-        return found();
+        return true;
       if (!stricmp(filename, genericpage.lo_image_name))
-        return found();
+        return true;
       for (j = 0; j < MAX_OBJ_SOUNDS; j++) {
         if (!stricmp(filename, genericpage.sound_name[j]))
-          return found();
+          return true;
       }
       for (j = 0; j < MAX_AI_SOUNDS; j++) {
         if (!stricmp(filename, genericpage.ai_sound_name[j]))
-          return found();
+          return true;
       }
       for (x = 0; x < MAX_WBS_PER_OBJ; x++) {
         for (j = 0; j < MAX_WB_FIRING_MASKS; j++) {
           if (!stricmp(filename, genericpage.fire_sound_name[x][j]))
-            return found();
+            return true;
         }
         for (j = 0; j < MAX_WB_GUNPOINTS; j++) {
           if (!stricmp(filename, genericpage.weapon_name[x][j]))
-            return found();
+            return true;
         }
       }
 
       for (x = 0; x < NUM_MOVEMENT_CLASSES; x++)
         for (j = 0; j < NUM_ANIMS_PER_CLASS; j++) {
           if (!stricmp(filename, genericpage.anim_sound_name[x][j]))
-            return found();
+            return true;
         }
       for (j = 0; j < MAX_DSPEW_TYPES; j++) {
         if (!stricmp(filename, genericpage.dspew_name[j]))
-          return found();
+          return true;
       }
 
       genericpage.objinfo_struct.description.reset();

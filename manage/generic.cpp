@@ -448,7 +448,6 @@ extern char *TablefileNameOverride;
 void mng_InitGenericPage(mngs_generic_page *genericpage) {
   int i;
 
-  (void)genericpage->objinfo_struct.description.release(); // a reused page's description is dropped, not freed
   *genericpage = {};
   strcpy(genericpage->image_name, "");
 
@@ -1910,7 +1909,6 @@ int mng_AssignGenericPageToObjInfo(mngs_generic_page *genericpage, int n, CFILE 
   //	memcpy (objinfopointer,&genericpage->objinfo_struct,sizeof(*objinfopointer));
   CopyObjectInfoPlainFields(objinfopointer, &genericpage->objinfo_struct);
   // Description pointer is simply moved
-  (void)objinfopointer->description.release(); // an existing slot's description is dropped, not freed
   objinfopointer->description = std::move(genericpage->objinfo_struct.description);
 
   strcpy(objinfopointer->name, genericpage->objinfo_struct.name);
@@ -2110,7 +2108,6 @@ void mng_AssignObjInfoToGenericPage(int n, mngs_generic_page *genericpage) {
   if (objinfopointer->ai_info)
     memcpy(&genericpage->ai_info, objinfopointer->ai_info.get(), sizeof(genericpage->ai_info));
 
-  (void)genericpage->objinfo_struct.description.release(); // a reused page's description is dropped, not freed
   genericpage->objinfo_struct.description = mem_strdup_unique(objinfopointer->description.get());
 
   strcpy(genericpage->objinfo_struct.icon_name, objinfopointer->icon_name);
@@ -2305,9 +2302,6 @@ void mng_LoadLocalGenericPage(CFILE *infile) {
   } else {
     LOG_ERROR.printf("Could not load genericpage named %s!", genericpage.objinfo_struct.name);
   }
-
-  // A page that was not assigned to a slot still owns its description, which is dropped, not freed
-  (void)genericpage.objinfo_struct.description.release();
 }
 
 // First searches through the object index to see if the object is already
@@ -2332,7 +2326,6 @@ int mng_GetGuaranteedGenericPage(char *name, CFILE *infile) {
   // We've found it in the table file, now load it.
   ret = mng_SetAndLoadGeneric(&page);
   ASSERT(ret >= 0);
-  (void)page.objinfo_struct.description.release(); // still owned if loading failed; dropped, not freed
 
   if (Loading_addon_table != -1) {
     // we're loading addon table pages, this will not overlay anything
