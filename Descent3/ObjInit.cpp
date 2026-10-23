@@ -1160,20 +1160,6 @@ int ObjInit(object *objp, int type, int id, int handle, vector *pos, float creat
   // Zero out object structure to keep weird bugs from happening in uninitialized fields.
   // I hate doing this because it seems sloppy, but it's probably better to do it
   // (The unions are zeroed explicitly because value-initialization only zeroes their first member.)
-  // A slot killed by setting its type to OBJ_NONE can still point at what it owned; those pointers are
-  // dropped here without being freed.
-  (void)objp->name.release();
-  (void)objp->custom_default_script_name.release();
-  (void)objp->custom_default_module_name.release();
-  (void)objp->lighting_info.release();
-  (void)objp->effect_info.release();
-  (void)objp->attach_children.release();
-  (void)objp->osiris_script.release();
-  (void)objp->ai_info.release();
-  (void)objp->dynamic_wb.release();
-  for (auto &lightmap_faces : objp->lm_object.lightmap_faces) {
-    (void)lightmap_faces.release();
-  }
   *objp = object{};
   memset(&objp->mtype, 0, sizeof(objp->mtype));
   memset(&objp->ctype, 0, sizeof(objp->ctype));

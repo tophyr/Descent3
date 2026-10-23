@@ -1102,7 +1102,6 @@ int LGSObjects(CFILE *fp, int version) {
 
       if (f_allocated) {
         // mprintf(0,"Object %d has %d attach points.\n",i,nattach);
-        (void)op->attach_children.release(); // freed above, unless the slot was killed
         op->attach_children = std::make_unique<int32_t[]>(nattach);
         for (j = 0; j < nattach; j++)
           gs_ReadInt(fp, op->attach_children[j]);
@@ -1416,7 +1415,7 @@ int LGSObjAI(CFILE *fp, std::unique_ptr<ai_frame> &pai) {
   int16_t size;
   int8_t read_ai;
 
-  (void)pai.release(); // LGSObjects freed it, unless the slot was killed
+  pai.reset();
 
   gs_ReadByte(fp, read_ai);
   if (!read_ai)
@@ -1437,7 +1436,7 @@ int LGSObjEffects(CFILE *fp, object *op) {
   int16_t size;
   int8_t do_read;
 
-  (void)op->effect_info.release(); // LGSObjects freed it, unless the slot was killed
+  op->effect_info.reset();
 
   gs_ReadByte(fp, do_read);
   if (do_read) {
@@ -1518,7 +1517,6 @@ int LGSObjWB(CFILE *fp, object *op) {
     dynamic_wb_info *dwb = &dwba[i];
     cf_ReadBytes((uint8_t *)dwb, sizeof(dynamic_wb_info), fp);
   }
-  (void)op->dynamic_wb.release(); // LGSObjects freed it, unless the slot was killed
   op->dynamic_wb = std::move(dwba);
 
   return LGS_OK;
