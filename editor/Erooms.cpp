@@ -1238,7 +1238,7 @@ void FixConcaveFaces(room *rp, int *facelist, int facecount) {
       // Allocate memory for our new faces
       int nfaces = rp->num_faces + num_new_faces;
 
-      std::unique_ptr<face[]> newfaces(new face[nfaces]);
+      auto newfaces = std::make_unique<face[]>(nfaces);
 
       // Copy all the faces into our new array
       for (t = 0; t < rp->num_faces; t++) {
@@ -1434,7 +1434,7 @@ int RoomAddFaces(room *rp, int num_new_faces) {
   if (num_new_faces == 0)
     return 0;
 
-  std::unique_ptr<face[]> newfaces(new face[rp->num_faces + num_new_faces]);
+  auto newfaces = std::make_unique<face[]>(rp->num_faces + num_new_faces);
 
   for (int i = 0; i < rp->num_faces; i++) {
     newfaces[i] = rp->faces[i];
@@ -1725,7 +1725,7 @@ void DeleteRoomFace(room *rp, int facenum, bool delete_unused_verts) {
   }
 
   // Allocate new face list
-  std::unique_ptr<face[]> newfaces(new face[rp->num_faces - 1]);
+  auto newfaces = std::make_unique<face[]>(rp->num_faces - 1);
 
   // Copy faces over
   for (f = 0; f < facenum; f++) {

@@ -496,7 +496,7 @@ void InitRoom(room *rp, int nverts, int nfaces, int nportals) {
   rp->fog_g = 1.0;
   rp->fog_b = 1.0;
 
-  rp->faces.reset(new face[nfaces]);
+  rp->faces = std::make_unique<face[]>(nfaces);
 
   rp->num_bbf_regions = 0;
 
