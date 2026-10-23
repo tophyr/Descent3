@@ -1172,6 +1172,8 @@ int ObjInit(object *objp, int type, int id, int handle, vector *pos, float creat
   // A slot killed by setting its type to OBJ_NONE can still point at what it owned; those pointers are
   // dropped here without being freed.
   (void)objp->name.release();
+  (void)objp->custom_default_script_name.release();
+  (void)objp->custom_default_module_name.release();
   *objp = object{};
   memset(&objp->mtype, 0, sizeof(objp->mtype));
   memset(&objp->ctype, 0, sizeof(objp->ctype));
@@ -1195,8 +1197,8 @@ int ObjInit(object *objp, int type, int id, int handle, vector *pos, float creat
   objp->generic_nonvis_flags = 0;
   objp->generic_sent_nonvis = 0;
   objp->name.reset();
-  objp->custom_default_script_name = nullptr;
-  objp->custom_default_module_name = nullptr;
+  objp->custom_default_script_name.reset();
+  objp->custom_default_module_name.reset();
   objp->contains_type = -1;
   objp->lifeleft = 0;
   objp->effect_info = nullptr;
