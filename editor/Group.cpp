@@ -233,7 +233,7 @@ std::unique_ptr<group> CopyGroup(int nrooms, int *roomnums, int attachroom, int 
   // Allocate group & room arrays
   auto g = std::make_unique<group>();
   g->nrooms = nrooms;
-  g->rooms = std::unique_ptr<room[]>(new room[nrooms]);
+  g->rooms = std::make_unique<room[]>(nrooms);
 
   // Initialize xlate list
   for (r = 0; r < MAX_ROOMS; r++)
