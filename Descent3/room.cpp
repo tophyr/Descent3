@@ -510,7 +510,7 @@ void InitRoom(room *rp, int nverts, int nfaces, int nportals) {
   rp->pulse_offset = 0;
 
   if (nportals) {
-    rp->portals.reset(new portal[nportals]);
+    rp->portals = std::make_unique<portal[]>(nportals);
   } else {
     rp->portals.reset();
   }

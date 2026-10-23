@@ -1950,7 +1950,7 @@ void CopyRoom(room *destp, room *srcp) {
 // Adds a new portal for this room.  Returns the portal number.
 // Initializes the flags
 int AddPortal(room *rp) {
-  std::unique_ptr<portal[]> newlist(new portal[rp->num_portals + 1]);
+  auto newlist = std::make_unique<portal[]>(rp->num_portals + 1);
 
   // Copy from old list to new list
   for (int i = 0; i < rp->num_portals; i++) {
