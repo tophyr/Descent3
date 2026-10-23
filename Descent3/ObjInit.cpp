@@ -1170,6 +1170,7 @@ int ObjInit(object *objp, int type, int id, int handle, vector *pos, float creat
   (void)objp->effect_info.release();
   (void)objp->attach_children.release();
   (void)objp->osiris_script.release();
+  (void)objp->ai_info.release();
   *objp = object{};
   memset(&objp->mtype, 0, sizeof(objp->mtype));
   memset(&objp->ctype, 0, sizeof(objp->ctype));
@@ -1198,7 +1199,7 @@ int ObjInit(object *objp, int type, int id, int handle, vector *pos, float creat
   objp->contains_type = -1;
   objp->lifeleft = 0;
   objp->effect_info.reset();
-  objp->ai_info = nullptr;
+  objp->ai_info.reset();
   objp->dynamic_wb = nullptr;
   objp->attach_children.reset();
   // Now initialize the type-specific data
