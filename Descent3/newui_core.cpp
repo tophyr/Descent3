@@ -1193,17 +1193,6 @@ newuiSheet::newuiSheet() {
   m_realized = false;
 }
 
-// a sheet destroyed without Destroy() does not free its gadget list or titles
-newuiSheet::~newuiSheet() {
-  if (m_gadgetlist) {
-    for (int i = 0; i < m_gadgetlimit; i++) {
-      (void)m_gadgetlist[i].title.release();
-    }
-  }
-  (void)m_gadgetlist.release();
-  (void)m_title.release();
-}
-
 void newuiSheet::Create(UIWindow *menu, const char *title, int n_items, int sx, int sy) {
   int i;
 

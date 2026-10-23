@@ -194,7 +194,6 @@ class newuiSheet {
 
 public:
   newuiSheet();
-  ~newuiSheet();
 
   // called usually by other classes, used to initialize the sheet
   void Create(UIWindow *menu, const char *title, int n_items, int sx, int sy);
