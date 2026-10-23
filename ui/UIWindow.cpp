@@ -164,7 +164,6 @@ UIWindow::UIWindow() : UIObject() {
   m_GadgetHead = nullptr;
   m_GadgetTail = nullptr;
   m_GadgetCur = nullptr;
-  m_BackItem = nullptr;
   m_HoldHotkeys = false;
   m_CurGadgetInGroup = false;
   m_ResetCurGadget = false;
@@ -175,6 +174,8 @@ UIWindow::~UIWindow() {
   if (m_GadgetTail) {
     Destroy();
   }
+  // a window destroyed without Destroy() and without gadgets does not free its back item
+  (void)m_BackItem.release();
 }
 
 //	create a window at the specified coords.
