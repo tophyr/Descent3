@@ -3936,7 +3936,9 @@ int LoadLevel(char *filename, void (*cb_fn)(const char *, int, int)) {
         InitDefaultBSP();
 
         BSPChecksum = cf_ReadInt(ifile);
-        LoadBSPNode(ifile, &MineBSP.root);
+        std::unique_ptr<bspnode> root;
+        LoadBSPNode(ifile, root);
+        MineBSP.root = root.release();
       } else if (ISCHUNK(CHUNK_TERRAIN_SOUND)) {
         int n_bands = cf_ReadInt(ifile);
         for (int b = 0; b < n_bands; b++) {
