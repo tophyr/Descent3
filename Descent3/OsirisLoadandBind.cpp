@@ -2844,7 +2844,7 @@ void *Osiris_AllocateMemory(tOSIRISMEMCHUNK *mc) {
 
   // setup the data
   auto curr = std::make_unique<tOSIRISMEMNODE>();
-  curr->memory = std::unique_ptr<uint8_t[]>(new uint8_t[mc->size]);
+  curr->memory = std::make_unique<uint8_t[]>(mc->size);
   memcpy(&curr->chunk_id, mc, sizeof(tOSIRISMEMCHUNK));
 
   // the script only borrows the memory; the list keeps ownership
