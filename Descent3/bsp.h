@@ -94,7 +94,7 @@ struct bspnode {
 struct bsptree {
   listnode *vertlist;
   listnode *polylist;
-  bspnode *root;
+  std::unique_ptr<bspnode> root;
 };
 
 // Builds a bsp tree for the indoor rooms

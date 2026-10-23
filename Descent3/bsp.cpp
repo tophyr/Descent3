@@ -727,9 +727,7 @@ void DestroyBSPTree(bsptree *tree) {
     return;
 
   LOG_INFO << "Destroying bsptree!";
-  std::unique_ptr<bspnode> root(tree->root);
-  DestroyBSPNode(root);
-  tree->root = nullptr;
+  DestroyBSPNode(tree->root);
   BSP_initted = 0;
 }
 
@@ -762,7 +760,7 @@ void BuildBSPTree() {
   // Free up any BSP trees that we might have lying around
   InitDefaultBSP();
 
-  MineBSP.root = NewBSPNode().release();
+  MineBSP.root = NewBSPNode();
 
   LOG_INFO << "Building BSP Tree...";
 
@@ -889,7 +887,7 @@ void BuildBSPTree() {
   LOG_DEBUG.printf("%d polygons added, starting node building...", numpolys);
 
   // Build the BSP tree!
-  BuildBSPNode(MineBSP.root, &MineBSP.polylist, numpolys);
+  BuildBSPNode(MineBSP.root.get(), &MineBSP.polylist, numpolys);
   DestroyList(&MineBSP.polylist);
 
   // Print some stats
@@ -909,7 +907,7 @@ void BuildSingleBSPTree(int roomnum) {
   // Free up any BSP trees that we might have lying around
   InitDefaultBSP();
 
-  MineBSP.root = NewBSPNode().release();
+  MineBSP.root = NewBSPNode();
 
   LOG_INFO << "Building BSP Tree...";
 
@@ -1012,7 +1010,7 @@ void BuildSingleBSPTree(int roomnum) {
   Empty = 0;
 
   // Build the BSP tree!
-  BuildBSPNode(MineBSP.root, &MineBSP.polylist, numpolys);
+  BuildBSPNode(MineBSP.root.get(), &MineBSP.polylist, numpolys);
   DestroyList(&MineBSP.polylist);
 
   // Print some stats
