@@ -696,8 +696,6 @@ char taunt_LoadWaveFile(const char *filename, tWaveFile *wave) {
 
         wave->sample_length = aligned_size;
         wave->np_sample_length = cksize;
-        // a sample buffer from an earlier data chunk is not freed
-        (void)wave->sample_8bit.release();
         wave->sample_8bit = std::make_unique<uint8_t[]>(aligned_size);
 
         cf_ReadBytes(wave->sample_8bit.get(), cksize, cfptr);
@@ -716,8 +714,6 @@ char taunt_LoadWaveFile(const char *filename, tWaveFile *wave) {
           wave->sample_length = cksize / 2 + num_needed / 2;
         }
 
-        // a sample buffer from an earlier data chunk is not freed
-        (void)wave->sample_16bit.release();
         // zero-filled, which also pads the num_needed alignment bytes with silence
         wave->sample_16bit = std::make_unique<int16_t[]>((cksize + num_needed + 1) / 2);
 
