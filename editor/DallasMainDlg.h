@@ -1024,13 +1024,14 @@ private:
   int m_MessageNameListSize;
 
   // Drag and Drop Vars
-  CImageList *m_pDragImage;
+  std::unique_ptr<CImageList> m_pDragImage;
   BOOL m_bLDragging;
   HTREEITEM m_hitemDrag, m_hitemDrop;
 
 public:
   // Construction
   CDallasMainDlg(CWnd *pParent = nullptr); // standard constructor
+  ~CDallasMainDlg() { (void)m_pDragImage.release(); } // a drag image still held here is leaked
 
   ///////////////////////////////////
   // Public Interface Data
