@@ -237,19 +237,16 @@ bool CDmfcStats::Initialize(tDmfcStatsInit *init_info) {
     goto error_init;
 
   if (m_iPLColCount > 0) {
-    (void)m_PLColInfo.release(); // a table from an earlier call is leaked
     m_PLColInfo = std::make_unique<tDmfcStatsColumnInfo[]>(m_iPLColCount);
     std::copy_n(init_info->PlayerListColumns, m_iPLColCount, m_PLColInfo.get());
   }
 
   if (m_iDColCount > 0) {
-    (void)m_DColInfo.release(); // a table from an earlier call is leaked
     m_DColInfo = std::make_unique<tDmfcStatsColumnInfo[]>(m_iDColCount);
     std::copy_n(init_info->DetailedColumns, m_iDColCount, m_DColInfo.get());
   }
 
   if (init_info->GameName) {
-    (void)m_GameName.release(); // a name from an earlier call is leaked
     m_GameName = std::make_unique<char[]>(strlen(init_info->GameName) + 1);
     strcpy(m_GameName.get(), init_info->GameName);
   }
