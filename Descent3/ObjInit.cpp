@@ -702,7 +702,7 @@ int ObjInitPlayer(object *objp) {
   // These are always set for a player
   objp->mtype.phys_info.num_bounces = PHYSICS_UNLIMITED_BOUNCE;
   if (objp->dynamic_wb == nullptr) {
-    objp->dynamic_wb.reset(new dynamic_wb_info[MAX_WBS_PER_OBJ]);
+    objp->dynamic_wb = std::make_unique<dynamic_wb_info[]>(MAX_WBS_PER_OBJ);
   }
   WBClearInfo(objp);
   // Set a few misc things
@@ -812,7 +812,7 @@ int ObjInitGeneric(object *objp, bool reinit) {
       objp->dynamic_wb.reset();
     }
     if ((objp->dynamic_wb == nullptr) && num_wbs) {
-      objp->dynamic_wb.reset(new dynamic_wb_info[num_wbs]);
+      objp->dynamic_wb = std::make_unique<dynamic_wb_info[]>(num_wbs);
     }
     // Setup the weapon batteries (must be after polymodel stuff)
     WBClearInfo(objp);
