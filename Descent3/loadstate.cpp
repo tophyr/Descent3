@@ -1013,7 +1013,7 @@ int LGSObjects(CFILE *fp, int version) {
       cf_ReadBytes((uint8_t *)op->name.get(), j, fp);
       op->name[j] = '\0';
     } else {
-      (void)op->name.release(); // a kept lightmapped object or a killed slot can still own one
+      op->name.reset();
     }
 
     //	Kill any script thread associated with this object.
@@ -1123,7 +1123,6 @@ int LGSObjects(CFILE *fp, int version) {
 
     // custom default script info
     gs_ReadByte(fp, j);
-    (void)op->custom_default_script_name.release(); // a kept lightmapped object or a killed slot can still own one
     if (j > 0) {
       op->custom_default_script_name = std::make_unique<char[]>(j + 1);
       cf_ReadBytes((uint8_t *)op->custom_default_script_name.get(), j, fp);
@@ -1133,7 +1132,6 @@ int LGSObjects(CFILE *fp, int version) {
     }
 
     gs_ReadByte(fp, j);
-    (void)op->custom_default_module_name.release(); // a kept lightmapped object or a killed slot can still own one
     if (j > 0) {
       op->custom_default_module_name = std::make_unique<char[]>(j + 1);
       cf_ReadBytes((uint8_t *)op->custom_default_module_name.get(), j, fp);
