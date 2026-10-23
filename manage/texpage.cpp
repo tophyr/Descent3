@@ -938,7 +938,9 @@ int mng_AssignTexPageToTexture(mngs_texture_page *texpage, int n, CFILE *infile)
   int bm_handle;
 
   // copy our values
-  memcpy(tex, &texpage->tex_struct, sizeof(texture));
+  CopyTextureValues(tex, &texpage->tex_struct);
+  // A page's procedural is always null, so this drops the old one without freeing it.
+  tex->procedural = texpage->tex_struct.procedural;
 
 // Check to see if this image differs from the one on the net
 // If so, make a local copy
@@ -1067,7 +1069,7 @@ int mng_AssignTexPageToTexture(mngs_texture_page *texpage, int n, CFILE *infile)
 void mng_AssignTextureToTexPage(int n, mngs_texture_page *texpage) {
   texture *tex = &GameTextures[n];
 
-  memcpy(&texpage->tex_struct, tex, sizeof(texture));
+  CopyTextureValues(&texpage->tex_struct, tex);
 
   if (tex->bm_handle != -1) {
     if (tex->flags & TF_ANIMATED)
