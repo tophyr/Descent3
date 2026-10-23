@@ -4775,6 +4775,9 @@ void DMFCBase::FreeHostsLists(void) {
     free(curr);
     curr = next;
   }
+
+  m_DenyList = nullptr;
+  m_AllowList = nullptr;
 }
 
 // DMFCBase::RehashAllowDeny
