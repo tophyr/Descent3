@@ -1298,10 +1298,15 @@ void FixConcaveFaces(room *rp, int *facelist, int facecount) {
         }
       }
 
-      // Free up the old list of faces (and their vert/uvl lists)
+      // The split face's lightmap and special face don't carry over to its triangles
+      FreeRoomFace(&rp->faces[facelist[i]]);
+
+      // Free up the old list of faces (and their vert/uvl lists). FreeRoomFace freed the split face's.
       for (t = 0; t < rp->num_faces; t++) {
-        mem_free(rp->faces[t].face_verts);
-        mem_free(rp->faces[t].face_uvls);
+        if (t != facelist[i]) {
+          mem_free(rp->faces[t].face_verts);
+          mem_free(rp->faces[t].face_uvls);
+        }
       }
       mem_free(rp->faces);
       rp->faces = newfaces;
