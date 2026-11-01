@@ -1060,8 +1060,6 @@ bool LoadMission(const std::filesystem::path& mssn) {
           msn->levels[curlvlnum - 1].flags |= LVLFLAG_SCORE;
           (void)msn->levels[curlvlnum - 1].score.release(); // a repeated keyword leaks the earlier value
           msn->levels[curlvlnum - 1].score = mem_strdup_unique(operand);
-          if (!msn->levels[curlvlnum - 1].score)
-            goto fatal_error;
         }
       } else if (!stricmp(command, "PROGRESS")) {
         if (curlvlnum == 0) {
@@ -1070,20 +1068,15 @@ bool LoadMission(const std::filesystem::path& mssn) {
         } else {
           (void)msn->levels[curlvlnum - 1].progress.release(); // a repeated keyword leaks the earlier value
           msn->levels[curlvlnum - 1].progress = mem_strdup_unique(operand);
-          if (!msn->levels[curlvlnum - 1].progress)
-            goto fatal_error;
         }
       } else if (!stricmp(command, "HOG")) {
         if (curlvlnum == 0) {
           (void)msn->hog.release(); // a repeated HOG line leaks the earlier value
           msn->hog = mem_strdup_unique(operand);
-          if (!msn->hog)
-            goto fatal_error;
         } else {
           msn->levels[curlvlnum - 1].flags |= LVLFLAG_SPECIALHOG;
           (void)msn->levels[curlvlnum - 1].hog.release(); // a repeated keyword leaks the earlier value
-          if (!(msn->levels[curlvlnum - 1].hog = mem_strdup_unique(operand)))
-            goto fatal_error;
+          msn->levels[curlvlnum - 1].hog = mem_strdup_unique(operand);
         }
       } else if (!stricmp(command, "NUMLEVELS")) {
         if (curlvlnum != 0) {
@@ -1117,8 +1110,7 @@ bool LoadMission(const std::filesystem::path& mssn) {
         } else {
           msn->levels[curlvlnum - 1].flags |= LVLFLAG_STARTMOVIE;
           (void)msn->levels[curlvlnum - 1].moviename.release(); // a repeated keyword leaks the earlier value
-          if (!(msn->levels[curlvlnum - 1].moviename = mem_strdup_unique(operand)))
-            goto fatal_error;
+          msn->levels[curlvlnum - 1].moviename = mem_strdup_unique(operand);
         }
       } else if (!stricmp(command, "INTRODEFAULT")) {
         if (curlvlnum == 0) {
@@ -1127,8 +1119,7 @@ bool LoadMission(const std::filesystem::path& mssn) {
         } else if (!Descent_overrided_intro) {
           msn->levels[curlvlnum - 1].flags |= LVLFLAG_STARTMOVIE;
           (void)msn->levels[curlvlnum - 1].moviename.release(); // a repeated keyword leaks the earlier value
-          if (!(msn->levels[curlvlnum - 1].moviename = mem_strdup_unique(operand)))
-            goto fatal_error;
+          msn->levels[curlvlnum - 1].moviename = mem_strdup_unique(operand);
         }
       } else if (!stricmp(command, "ENDMOVIE")) {
         if (curlvlnum == 0) {
@@ -1137,8 +1128,7 @@ bool LoadMission(const std::filesystem::path& mssn) {
         } else {
           msn->levels[curlvlnum - 1].flags |= LVLFLAG_ENDMOVIE;
           (void)msn->levels[curlvlnum - 1].endmovie.release(); // a repeated keyword leaks the earlier value
-          if (!(msn->levels[curlvlnum - 1].endmovie = mem_strdup_unique(operand)))
-            goto fatal_error;
+          msn->levels[curlvlnum - 1].endmovie = mem_strdup_unique(operand);
         }
       } else if (!stricmp(command, "MINE")) {
         if (curlvlnum == 0) {
@@ -1146,8 +1136,7 @@ bool LoadMission(const std::filesystem::path& mssn) {
           goto msnfile_error;
         } else {
           (void)msn->levels[curlvlnum - 1].filename.release(); // a repeated keyword leaks the earlier value
-          if (!(msn->levels[curlvlnum - 1].filename = mem_strdup_unique(operand)))
-            goto fatal_error;
+          msn->levels[curlvlnum - 1].filename = mem_strdup_unique(operand);
         }
       } else if (!stricmp(command, "SECRET")) {
         if (curlvlnum == 0) {
@@ -1164,8 +1153,7 @@ bool LoadMission(const std::filesystem::path& mssn) {
         } else {
           msn->levels[curlvlnum - 1].flags |= LVLFLAG_BRIEFING;
           (void)msn->levels[curlvlnum - 1].briefname.release(); // a repeated keyword leaks the earlier value
-          if (!(msn->levels[curlvlnum - 1].briefname = mem_strdup_unique(operand)))
-            goto fatal_error;
+          msn->levels[curlvlnum - 1].briefname = mem_strdup_unique(operand);
         }
       } else if (!stricmp(command, "BRANCH")) {
         // first check if number of level is greater than num_levels
@@ -1221,9 +1209,6 @@ msnfile_error:
     return false;
   }
   return res;
-fatal_error:
-  Error("Out of memory loading mission %s.", PATH_TO_CSTR(mssn));
-  return false;
 #endif
   return false;
 }
