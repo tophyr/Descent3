@@ -209,9 +209,6 @@ static int audio_data_handler(unsigned char major, unsigned char minor, unsigned
       std::unique_ptr<char[]> buf(new char[size]);
       if (major == MVE_OPCODE_AUDIOFRAMEDATA) {
         mveaudio_process(buf.get(), data, snd_ds->GetSampleSize(), snd_ds->IsCompressed());
-      } else {
-        // SILENCE, MORTALS!
-        memset(data, 0, size);
       }
       snd_ds->FillBuffer(buf.get(), size);
     }
