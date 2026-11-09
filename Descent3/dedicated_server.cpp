@@ -939,12 +939,13 @@ dedicated_socket *DedicatedLogoutTelnet(dedicated_socket *conn) {
 
   dedicated_socket *prev;
   prev = conn->prev;
+  if (conn->next) {
+    conn->next->prev = prev;
+  }
   if (prev) {
     prev->next = conn->next;
   } else {
     Head_sock = conn->next;
-    if (Head_sock)
-      Head_sock->prev = nullptr;
   }
 
   mem_free(conn);
