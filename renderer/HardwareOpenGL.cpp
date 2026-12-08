@@ -270,11 +270,6 @@ int opengl_MakeTextureObject(int tn) {
 }
 
 int opengl_InitCache() {
-  // A second opengl_Init without opengl_Close in between leaks the old tables.
-  (void)OpenGL_bitmap_remap.release();
-  (void)OpenGL_lightmap_remap.release();
-  (void)OpenGL_bitmap_states.release();
-  (void)OpenGL_lightmap_states.release();
 
   OpenGL_bitmap_remap = std::make_unique<uint16_t[]>(MAX_BITMAPS);
   OpenGL_lightmap_remap = std::make_unique<uint16_t[]>(MAX_LIGHTMAPS);
@@ -580,11 +575,6 @@ int opengl_Init(oeApplication *app, renderer_preferred_state *pref_state) {
   opengl_InitCache();
 
   if (OpenGL_packed_pixels) {
-    // A second opengl_Init without opengl_Close in between leaks the old buffers.
-    (void)opengl_packed_Upload_data.release();
-    (void)opengl_packed_Translate_table.release();
-    (void)opengl_packed_4444_translate_table.release();
-
     // 2048x2048 staging buffer, rewritten for each upload: left uninitialised as before
     opengl_packed_Upload_data = std::unique_ptr<uint16_t[]>(new uint16_t[2048 * 2048]);
     opengl_packed_Translate_table = std::make_unique<uint16_t[]>(65536);
@@ -629,11 +619,6 @@ int opengl_Init(oeApplication *app, renderer_preferred_state *pref_state) {
       opengl_packed_4444_translate_table[i] = INTEL_INT(pix);
     }
   } else {
-    // A second opengl_Init without opengl_Close in between leaks the old buffers.
-    (void)opengl_Upload_data.release();
-    (void)opengl_Translate_table.release();
-    (void)opengl_4444_translate_table.release();
-
     // 2048x2048 staging buffer, rewritten for each upload: left uninitialised as before
     opengl_Upload_data = std::unique_ptr<uint32_t[]>(new uint32_t[2048 * 2048]);
     opengl_Translate_table = std::make_unique<uint32_t[]>(65536);

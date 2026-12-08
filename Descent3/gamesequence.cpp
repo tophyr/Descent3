@@ -1321,7 +1321,6 @@ bool SimpleStartLevel(const std::filesystem::path& level_name) {
   Current_mission.num_levels = 1;
 
   Current_level = nullptr;
-  (void)Current_mission.levels[0].filename.release(); // the previous name is leaked
   Current_mission.levels[0].filename = mem_strdup_unique(PATH_TO_CSTR(level_name));
   InitMissionScript();
 

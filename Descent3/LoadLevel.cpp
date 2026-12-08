@@ -4832,32 +4832,32 @@ void WriteTerrainSkyAndLightChunk(CFILE *fp) {
   }
 
   // Write lighting
-  uint8_t *byte_vals = (uint8_t *)mem_malloc(TERRAIN_DEPTH * TERRAIN_WIDTH);
+  auto byte_vals = std::make_unique<uint8_t[]>(TERRAIN_DEPTH * TERRAIN_WIDTH);
 
   // l
   for (i = 0; i < TERRAIN_DEPTH * TERRAIN_WIDTH; i++)
     byte_vals[i] = Terrain_seg[i].l;
-  CheckToWriteCompressByte(fp, byte_vals, TERRAIN_DEPTH * TERRAIN_WIDTH);
+  CheckToWriteCompressByte(fp, byte_vals.get(), TERRAIN_DEPTH * TERRAIN_WIDTH);
 
   // r
   for (i = 0; i < TERRAIN_DEPTH * TERRAIN_WIDTH; i++)
     byte_vals[i] = Terrain_seg[i].r;
-  CheckToWriteCompressByte(fp, byte_vals, TERRAIN_DEPTH * TERRAIN_WIDTH);
+  CheckToWriteCompressByte(fp, byte_vals.get(), TERRAIN_DEPTH * TERRAIN_WIDTH);
 
   // g
   for (i = 0; i < TERRAIN_DEPTH * TERRAIN_WIDTH; i++)
     byte_vals[i] = Terrain_seg[i].g;
-  CheckToWriteCompressByte(fp, byte_vals, TERRAIN_DEPTH * TERRAIN_WIDTH);
+  CheckToWriteCompressByte(fp, byte_vals.get(), TERRAIN_DEPTH * TERRAIN_WIDTH);
 
   // b
   for (i = 0; i < TERRAIN_DEPTH * TERRAIN_WIDTH; i++)
     byte_vals[i] = Terrain_seg[i].b;
-  CheckToWriteCompressByte(fp, byte_vals, TERRAIN_DEPTH * TERRAIN_WIDTH);
+  CheckToWriteCompressByte(fp, byte_vals.get(), TERRAIN_DEPTH * TERRAIN_WIDTH);
 
   // Terrain_dynamic_table
   for (i = 0; i < TERRAIN_DEPTH * TERRAIN_WIDTH; i++)
     byte_vals[i] = Terrain_dynamic_table[i];
-  CheckToWriteCompressByte(fp, byte_vals, TERRAIN_DEPTH * TERRAIN_WIDTH);
+  CheckToWriteCompressByte(fp, byte_vals.get(), TERRAIN_DEPTH * TERRAIN_WIDTH);
 
   // Terrain occlusion table
   cf_WriteInt(fp, Terrain_occlusion_checksum);
@@ -4867,9 +4867,7 @@ void WriteTerrainSkyAndLightChunk(CFILE *fp) {
 
     byte_vals[i] = Terrain_occlusion_map[row][column];
   }
-  CheckToWriteCompressByte(fp, byte_vals, OCCLUSION_SIZE * OCCLUSION_SIZE * 32);
-
-  mem_free(byte_vals);
+  CheckToWriteCompressByte(fp, byte_vals.get(), OCCLUSION_SIZE * OCCLUSION_SIZE * 32);
 
   EndChunk(fp, start_pos);
 }
@@ -4877,8 +4875,8 @@ void WriteTerrainSkyAndLightChunk(CFILE *fp) {
 void WriteTerrainTmapChunk(CFILE *fp) {
   int i;
 
-  uint8_t *byte_vals = (uint8_t *)mem_malloc(TERRAIN_DEPTH * TERRAIN_WIDTH);
-  uint16_t *short_vals = (uint16_t *)mem_malloc(2 * TERRAIN_DEPTH * TERRAIN_WIDTH);
+  auto byte_vals = std::make_unique<uint8_t[]>(TERRAIN_DEPTH * TERRAIN_WIDTH);
+  auto short_vals = std::make_unique<uint16_t[]>(TERRAIN_DEPTH * TERRAIN_WIDTH);
 
   int start_pos;
   start_pos = StartChunk(fp, CHUNK_TERRAIN_TMAPS_FLAGS);
@@ -4886,20 +4884,17 @@ void WriteTerrainTmapChunk(CFILE *fp) {
   // Tmap 1s
   for (i = 0; i < TERRAIN_TEX_DEPTH * TERRAIN_TEX_WIDTH; i++)
     short_vals[i] = Terrain_tex_seg[i].tex_index;
-  CheckToWriteCompressShort(fp, short_vals, TERRAIN_TEX_DEPTH * TERRAIN_TEX_WIDTH);
+  CheckToWriteCompressShort(fp, short_vals.get(), TERRAIN_TEX_DEPTH * TERRAIN_TEX_WIDTH);
 
   // Rotators
   for (i = 0; i < TERRAIN_TEX_DEPTH * TERRAIN_TEX_WIDTH; i++)
     byte_vals[i] = Terrain_tex_seg[i].rotation;
-  CheckToWriteCompressByte(fp, byte_vals, TERRAIN_TEX_DEPTH * TERRAIN_TEX_WIDTH);
+  CheckToWriteCompressByte(fp, byte_vals.get(), TERRAIN_TEX_DEPTH * TERRAIN_TEX_WIDTH);
 
   // flags
   for (i = 0; i < TERRAIN_DEPTH * TERRAIN_WIDTH; i++)
     byte_vals[i] = Terrain_seg[i].flags;
-  CheckToWriteCompressByte(fp, byte_vals, TERRAIN_DEPTH * TERRAIN_WIDTH);
-
-  mem_free(byte_vals);
-  mem_free(short_vals);
+  CheckToWriteCompressByte(fp, byte_vals.get(), TERRAIN_DEPTH * TERRAIN_WIDTH);
 
   EndChunk(fp, start_pos);
 }
@@ -4920,13 +4915,8 @@ void WriteLightmapChunk(CFILE *fp) {
   int lightmap_info_count = 0;
   int lightmap_count = 0;
 
-  uint16_t *lightmap_remap = mem_rmalloc<uint16_t>(MAX_LIGHTMAPS);
-  uint8_t *lightmap_spoken_for = mem_rmalloc<uint8_t>(MAX_LIGHTMAPS);
-
-  ASSERT(lightmap_remap);
-  ASSERT(lightmap_spoken_for);
-
-  memset(lightmap_spoken_for, 0, MAX_LIGHTMAPS);
+  auto lightmap_remap = std::make_unique<uint16_t[]>(MAX_LIGHTMAPS);
+  auto lightmap_spoken_for = std::make_unique<uint8_t[]>(MAX_LIGHTMAPS);
 
   // Build a lightmap remap list
   for (i = 0; i < MAX_LIGHTMAP_INFOS; i++) {
@@ -4944,7 +4934,7 @@ void WriteLightmapChunk(CFILE *fp) {
       LightmapInfoRemap[i] = BAD_LMI_INDEX;
   }
 
-  memset(lightmap_spoken_for, 0, MAX_LIGHTMAPS);
+  memset(lightmap_spoken_for.get(), 0, MAX_LIGHTMAPS);
   start_pos = StartChunk(fp, CHUNK_NEW_LIGHTMAPS);
 
   cf_WriteInt(fp, lightmap_count);
@@ -4994,9 +4984,6 @@ void WriteLightmapChunk(CFILE *fp) {
       cf_WriteVector(fp, &LightmapInfo[i].normal);
     }
   }
-
-  mem_free(lightmap_remap);
-  mem_free(lightmap_spoken_for);
 
   EndChunk(fp, start_pos);
 }

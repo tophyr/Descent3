@@ -600,7 +600,7 @@ void Osiris_InitModuleLoader(void) {
 
 #ifdef OSIRISDEBUG
     ASSERT(OSIRIS_loaded_modules[i].RefRoot == nullptr);
-    (void)OSIRIS_loaded_modules[i].RefRoot.release();
+    OSIRIS_loaded_modules[i].RefRoot.reset();
 #endif
   }
 
@@ -717,7 +717,7 @@ void Osiris_FreeModule(int id) {
 
 #ifdef OSIRISDEBUG
     ASSERT(OSIRIS_loaded_modules[id].RefRoot == nullptr);
-    (void)OSIRIS_loaded_modules[id].RefRoot.release();
+    OSIRIS_loaded_modules[id].RefRoot.reset();
 #endif
 
     OSIRIS_loaded_modules[id].module_name.reset();
@@ -1039,7 +1039,7 @@ int Osiris_LoadLevelModule(const std::filesystem::path &module_name) {
 
 #ifdef OSIRISDEBUG
   ASSERT(osm->RefRoot == nullptr);
-  (void)osm->RefRoot.release();
+  osm->RefRoot.reset();
 #endif
 
   // make sure all of the functions imported ok
@@ -1228,7 +1228,7 @@ int Osiris_LoadGameModule(const std::filesystem::path &module_name) {
 
 #ifdef OSIRISDEBUG
   ASSERT(osm->RefRoot == nullptr);
-  (void)osm->RefRoot.release();
+  osm->RefRoot.reset();
 #endif
 
   // make sure all of the functions imported ok
@@ -1366,7 +1366,7 @@ int Osiris_LoadMissionModule(module_t *module_handle, const char *filename) {
 
 #ifdef OSIRISDEBUG
   ASSERT(osm->RefRoot == nullptr);
-  (void)osm->RefRoot.release();
+  osm->RefRoot.reset();
 #endif
 
   // make sure all of the functions imported ok
@@ -1375,10 +1375,10 @@ int Osiris_LoadMissionModule(module_t *module_handle, const char *filename) {
     // there was an error importing a function
     LOG_FATAL.printf("OSIRIS: Osiris_LoadMissionModule(%s) couldn't import function.", filename);
     osm->flags = 0;
+    osm->module_name.reset();
     tOSIRISCurrentMission.mission_loaded = false;
     Int3();
     // mod_FreeModule(mod);	//don't unload it! it's needed by the mission
-    (void)osm->module_name.release(); // the name is leaked here
     return -3;
   }
 
@@ -3281,7 +3281,6 @@ void Osiris_RestoreOMMS(CFILE *file) {
   // we have to rebuild the nodes
   while (cf_ReadByte(file)) {
     if (!currhash) {
-      (void)OMMS_Hash_node_root.release(); // a list left over from before the restore is leaked
       OMMS_Hash_node_root = std::make_unique<tOMMSHashNode>();
       currhash = OMMS_Hash_node_root.get();
     } else {

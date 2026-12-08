@@ -938,10 +938,13 @@ int mng_AssignTexPageToTexture(mngs_texture_page *texpage, int n, CFILE *infile)
   texture *tex = &GameTextures[n];
   int bm_handle;
 
+  // Drop any old procedural; it is rebuilt from the page below
+  if (tex->procedural != nullptr) {
+    FreeProceduralForTexture(n);
+  }
+
   // copy our values
   CopyTextureValues(tex, &texpage->tex_struct);
-  // The page has no procedural; the texture's old one is dropped without being freed.
-  (void)tex->procedural.release();
 
 // Check to see if this image differs from the one on the net
 // If so, make a local copy
@@ -1028,9 +1031,6 @@ int mng_AssignTexPageToTexture(mngs_texture_page *texpage, int n, CFILE *infile)
 
   // Set procedural if there is one
   if (tex->flags & TF_PROCEDURAL) {
-    if (tex->procedural != nullptr)
-      FreeProceduralForTexture(n);
-
     if (texpage->num_proc_elements == 0) {
       tex->flags &= ~TF_PROCEDURAL;
 
@@ -1254,10 +1254,8 @@ int mng_GetGuaranteedTexturePage(char *name, CFILE *infile) {
   // Not in memory.  Load it from the table file.  Start searching from the
   // current spot in the open table file
   int ret = mng_FindSpecificTexPage(name, texpage.get(), infile ? infile->position : 0);
-  if (!ret) {
-    (void)texpage.release(); // leaked here
+  if (!ret)
     return -1;
-  }
 
   // We've found it in the table file, now load it.
   ret = mng_SetAndLoadTexture(texpage.get(), infile);

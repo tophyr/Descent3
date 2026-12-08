@@ -844,17 +844,11 @@ bool menutga_ConvertTGAtoHSM(const char *fpath) {
   int bm_handle;
   std::unique_ptr<char[]> map;
   bm_handle = menutga_alloc_file(fpath, map, &width, &height);
-  if (bm_handle == -1) {
-    (void)menu_filename.release(); // both buffers are leaked on this path
-    (void)map.release();
+  if (bm_handle == -1)
     return false;
-  }
   wndmap.num_of_windows = CreateHotSpotMap(map.get(), width, height, &hsmap);
-  if (wndmap.num_of_windows == -1) {
-    (void)menu_filename.release(); // both buffers are leaked on this path
-    (void)map.release();
+  if (wndmap.num_of_windows == -1)
     return false; // DAJ -1FIX
-  }
   CreateWindowMap(map.get(), width, height, &wndmap);
   menutga_SaveHotSpotMap(save_path, &hsmap, &wndmap);
   ExportHotSpot("C:\\hotspot.txt", &hsmap);

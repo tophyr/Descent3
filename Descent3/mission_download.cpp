@@ -828,7 +828,6 @@ int CheckGetD3M(char *d3m) {
 #if !defined(OEM)
 
   char modurl[MAX_MISSION_URL_LEN + 1];
-  char *lowurl;
 
   if (cfexist(d3m) || cfexist(std::filesystem::path(LocalD3Dir) / "netgames" / d3m)) {
     return 1;
@@ -853,14 +852,13 @@ int CheckGetD3M(char *d3m) {
 
   strcat(modurl, fixedd3m.get());
 
-  lowurl = mem_strdup(_strlwr(modurl));
+  _strlwr(modurl);
   LOG_DEBUG.printf("Downloading mod file from %s", modurl);
 
   if (ModDownloadWithStatus(modurl, d3m)) {
     return 1;
   }
 
-  mem_free(lowurl);
   return 0;
 #endif
 }

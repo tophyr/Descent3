@@ -1593,7 +1593,6 @@ bool CScriptLevelInterface::CheckInScripts() {
 
   mng_EraseLocker();
 
-  (void)index_map.release(); // the index map is leaked on this path
   return changed;
 }
 
@@ -2086,7 +2085,6 @@ bool CScriptLevelInterface::UndoCheckOutScripts() {
 
   mng_EraseLocker();
 
-  (void)index_map.release(); // the index map is leaked on this path
   return changed;
 }
 

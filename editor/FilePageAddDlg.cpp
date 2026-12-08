@@ -402,7 +402,6 @@ bool CFilePageAddDlg::Quit(void) {
 
       m_SelectedFiles[i] = mem_strdup_unique(buffer);
     }
-    (void)sel_items.release(); // the index array is never freed
   }
 
   return true;

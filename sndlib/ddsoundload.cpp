@@ -369,8 +369,6 @@ char SoundLoadWaveFile(const char *filename, float percent_volume, int sound_fil
         SoundFiles[sound_file_index].sample_length = aligned_size;
         SoundFiles[sound_file_index].np_sample_length = cksize;
 
-        // a sample buffer from an earlier data chunk is not freed
-        (void)SoundFiles[sound_file_index].sample_8bit.release();
         SoundFiles[sound_file_index].sample_8bit = std::make_unique<uint8_t[]>(aligned_size);
 
         cf_ReadBytes(SoundFiles[sound_file_index].sample_8bit.get(), cksize, cfptr);
@@ -390,8 +388,6 @@ char SoundLoadWaveFile(const char *filename, float percent_volume, int sound_fil
           SoundFiles[sound_file_index].sample_length = cksize / 2 + num_needed / 2;
         }
 
-        // a sample buffer from an earlier data chunk is not freed
-        (void)SoundFiles[sound_file_index].sample_16bit.release();
         SoundFiles[sound_file_index].sample_16bit = std::make_unique<int16_t[]>((cksize + num_needed + 1) / 2);
         cf_ReadBytes((uint8_t *)SoundFiles[sound_file_index].sample_16bit.get(), cksize, cfptr);
         for (count = 0; count < (int)cksize / 2; count++) {

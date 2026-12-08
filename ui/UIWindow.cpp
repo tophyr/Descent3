@@ -174,8 +174,6 @@ UIWindow::~UIWindow() {
   if (m_GadgetTail) {
     Destroy();
   }
-  // a window destroyed without Destroy() and without gadgets does not free its back item
-  (void)m_BackItem.release();
 }
 
 //	create a window at the specified coords.

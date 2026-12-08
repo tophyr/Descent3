@@ -1221,7 +1221,6 @@ int ReadNewModelFile(int polynum, CFILE *infile) {
       pm->n_models = cf_ReadInt(infile);
       pm->rad = cf_ReadFloat(infile);
 
-      (void)pm->submodel.release(); // a repeated OHDR chunk leaks the earlier array
       pm->submodel = std::make_unique<bsp_info[]>(pm->n_models);
 
       ReadModelVector(&pm->mins, infile);
@@ -1308,10 +1307,6 @@ int ReadNewModelFile(int polynum, CFILE *infile) {
       int nverts = cf_ReadInt(infile);
       ASSERT(nverts < MAX_POLYGON_VECS);
 
-      // a repeated SOBJ chunk for this submodel leaks its earlier arrays
-      (void)pm->submodel[n].verts.release();
-      (void)pm->submodel[n].vertnorms.release();
-      (void)pm->submodel[n].alpha.release();
       if (nverts) {
         pm->submodel[n].verts = std::make_unique<vector[]>(nverts);
         pm->submodel[n].vertnorms = std::make_unique<vector[]>(nverts);
@@ -1364,9 +1359,6 @@ int ReadNewModelFile(int polynum, CFILE *infile) {
       int nfaces = cf_ReadInt(infile);
       pm->submodel[n].num_faces = nfaces;
 
-      (void)pm->submodel[n].faces.release();
-      (void)pm->submodel[n].face_min.release();
-      (void)pm->submodel[n].face_max.release();
       if (nfaces) {
         pm->submodel[n].faces = std::make_unique<polyface[]>(nfaces);
         pm->submodel[n].face_min = std::make_unique<vector[]>(nfaces);
@@ -1414,9 +1406,6 @@ int ReadNewModelFile(int polynum, CFILE *infile) {
       }
 
       // Allocate our space
-      (void)sm->vertnum_memory.release();
-      (void)sm->u_memory.release();
-      (void)sm->v_memory.release();
       if (current_count) {
         sm->vertnum_memory = std::make_unique<int16_t[]>(current_count);
         sm->u_memory = std::make_unique<float[]>(current_count);
@@ -1504,7 +1493,6 @@ int ReadNewModelFile(int polynum, CFILE *infile) {
     }
 
     case ID_GPNT:
-      (void)pm->gun_slots.release(); // a repeated GPNT chunk leaks the earlier array
       pm->n_guns = cf_ReadInt(infile);
       pm->gun_slots = std::make_unique<w_bank[]>(pm->n_guns);
 
@@ -1524,7 +1512,6 @@ int ReadNewModelFile(int polynum, CFILE *infile) {
       break;
 
     case ID_ATTACH:
-      (void)pm->attach_slots.release(); // a repeated ATTACH chunk leaks the earlier array
       pm->n_attach = cf_ReadInt(infile);
       if (pm->n_attach) {
         pm->attach_slots = std::make_unique<a_bank[]>(pm->n_attach);
@@ -1576,7 +1563,6 @@ int ReadNewModelFile(int polynum, CFILE *infile) {
       int j;
 
       // Get the number of weapon batteries on this object
-      (void)pm->poly_wb.release(); // a repeated WBS chunk leaks the earlier array
       pm->num_wbs = cf_ReadInt(infile);
 
       if (pm->num_wbs) {
@@ -1614,7 +1600,6 @@ int ReadNewModelFile(int polynum, CFILE *infile) {
     }
 
     case ID_GROUND:
-      (void)pm->ground_slots.release(); // a repeated GROUND chunk leaks the earlier array
       pm->n_ground = cf_ReadInt(infile);
       pm->ground_slots = std::make_unique<w_bank[]>(pm->n_ground);
 
@@ -1692,20 +1677,14 @@ int ReadNewModelFile(int polynum, CFILE *infile) {
           pm->submodel[i].num_key_angles = nframes;
         }
 
-        // a repeated animation chunk leaks the earlier arrays
-        (void)pm->submodel[i].keyframe_axis.release();
-        (void)pm->submodel[i].keyframe_angles.release();
-        (void)pm->submodel[i].keyframe_matrix.release();
         pm->submodel[i].keyframe_axis = std::make_unique<vector[]>(pm->submodel[i].num_key_angles + 1);
         pm->submodel[i].keyframe_angles = std::make_unique<int[]>(pm->submodel[i].num_key_angles + 1);
         pm->submodel[i].keyframe_matrix = std::make_unique<matrix[]>(pm->submodel[i].num_key_angles + 1);
         if (timed) {
-          (void)pm->submodel[i].rot_start_time.release();
           pm->submodel[i].rot_start_time = std::make_unique<int[]>(pm->submodel[i].num_key_angles + 1);
 
           int num_ticks = (pm->submodel[i].rot_track_max - pm->submodel[i].rot_track_min);
 
-          (void)pm->submodel[i].tick_ang_remap.release();
           if (num_ticks > 0) {
             pm->submodel[i].tick_ang_remap = std::make_unique<uint16_t[]>(num_ticks);
           } else {
@@ -1772,8 +1751,6 @@ int ReadNewModelFile(int polynum, CFILE *infile) {
 
           int num_ticks = (pm->submodel[i].pos_track_max - pm->submodel[i].pos_track_min);
 
-          // a repeated POS_ANIM chunk leaks the earlier arrays
-          (void)pm->submodel[i].tick_pos_remap.release();
           if (num_ticks > 0) {
             pm->submodel[i].tick_pos_remap = std::make_unique<uint16_t[]>(num_ticks);
           } else {
@@ -1783,11 +1760,9 @@ int ReadNewModelFile(int polynum, CFILE *infile) {
         } else
           pm->submodel[i].num_key_pos = nframes;
 
-        (void)pm->submodel[i].keyframe_pos.release();
         pm->submodel[i].keyframe_pos = std::make_unique<vector[]>(pm->submodel[i].num_key_pos + 1);
 
         if (timed) {
-          (void)pm->submodel[i].pos_start_time.release();
           pm->submodel[i].pos_start_time = std::make_unique<int[]>(pm->submodel[i].num_key_pos + 1);
         }
 

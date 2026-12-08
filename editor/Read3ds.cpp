@@ -204,8 +204,6 @@ int Read3DSMaxFile(char *filename) {
   Nest_level = 0;
 
   // Alloc space for reading stuff in
-  (void)Reading_room.faces.release(); // buffers left by an aborted import are leaked
-  (void)Reading_room.verts.release();
   Reading_room.faces = std::make_unique<reading_face[]>(MAX_READING_ROOM_FACES);
   Reading_room.verts = std::make_unique<vector[]>(MAX_VERTS_PER_ROOM);
 

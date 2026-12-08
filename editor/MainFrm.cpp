@@ -3191,7 +3191,6 @@ void CMainFrame::OnHotspotTga() {
 
   if (bm_handle < 0) {
     OutrageMessageBox("Couldn't open that bitmap/anim file.");
-    (void)buffer.release(); // the path copy is leaked on this path
     return;
   }
 

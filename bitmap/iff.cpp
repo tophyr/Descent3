@@ -395,7 +395,6 @@ int bm_iff_parse_file(CFILE *ifile, iff_bitmap_header *bmheader, iff_bitmap_head
         return ret;
       else {
 
-        (void)bmheader->raw_data.release(); // a repeated BMHD chunk leaks the earlier buffer
         bmheader->raw_data = std::make_unique<uint8_t[]>(bmheader->w * bmheader->h);
       }
 
@@ -524,7 +523,6 @@ int bm_iff_alloc_file(CFILE *ifile) {
 
   if (ret != IFF_NO_ERROR) {
     LOG_ERROR << "Couldn't load IFF file.";
-    (void)bmheader.raw_data.release(); // leaked on a parse failure
     return -1;
   }
 

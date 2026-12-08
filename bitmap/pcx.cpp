@@ -150,10 +150,8 @@ int bm_pcx_8bit_alloc_file(CFILE *infile) {
   }
 
   src_bm = bm_AllocBitmap(width, height, 0);
-  if (src_bm < 0) {
-    (void)rawdata.release(); // leaked here
+  if (src_bm < 0)
     return -1; // probably out of memory
-  }
 
   uint16_t *data = bm_data(src_bm, 0);
 
@@ -288,10 +286,8 @@ int bm_pcx_24bit_alloc_file(CFILE *infile) {
   }
 
   src_bm = bm_AllocBitmap(width, height, 0);
-  if (src_bm < 0) {
-    (void)rawdata.release(); // leaked here
+  if (src_bm < 0)
     return -1; // probably out of memory
-  }
 
   uint16_t *data = bm_data(src_bm, 0);
 

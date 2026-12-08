@@ -15171,7 +15171,6 @@ void CDallasMainDlg::OnBegindragEventTree(NMHDR *pNMHDR, LRESULT *pResult) {
     return;
 
   // get the image list for dragging
-  (void)m_pDragImage.release(); // an image left by a drag that never ended is leaked
   m_pDragImage.reset(m_ScriptTree.CreateDragImage(m_hitemDrag));
 
   // CreateDragImage() returns NULL if no image list
