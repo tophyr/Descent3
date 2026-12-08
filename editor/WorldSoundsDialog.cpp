@@ -1079,13 +1079,11 @@ void CWorldSoundsDialog::OnKillfocusSoundImportVolumeEdit() {
   int j = Sounds[n].sample_index;
   if (j >= 0 && SoundFiles[j].used) {
     if (SoundFiles[j].sample_16bit) {
-      GlobalFree(SoundFiles[j].sample_16bit);
-      SoundFiles[j].sample_16bit = nullptr;
+      GlobalFree(SoundFiles[j].sample_16bit.release());
     }
 
     if (SoundFiles[j].sample_8bit) {
-      GlobalFree(SoundFiles[j].sample_8bit);
-      SoundFiles[j].sample_8bit = nullptr;
+      GlobalFree(SoundFiles[j].sample_8bit.release());
     }
   }
 
@@ -1102,25 +1100,23 @@ bool InputSoundName(char *buf, int len, char *title, char *prompt, CWnd *wnd) {
   if (len > (PAGENAME_LEN - 1))
     len = PAGENAME_LEN - 1;
 
-  char *tempbuf = mem_rmalloc<char>(len);
+  auto tempbuf = std::make_unique<char[]>(len);
 
-  strncpy(tempbuf, buf, len - 1);
+  strncpy(tempbuf.get(), buf, len - 1);
   tempbuf[len - 1] = '\0';
 
 try_again:
 
-  if (!InputString(tempbuf, len, title, prompt, wnd)) {
-    mem_free(tempbuf);
+  if (!InputString(tempbuf.get(), len, title, prompt, wnd)) {
     return 0;
   }
 
-  if (FindSoundName(tempbuf) != -1) {
+  if (FindSoundName(tempbuf.get()) != -1) {
     OutrageMessageBox("The name you specified is already in use.  Enter another name.");
     goto try_again;
   }
 
-  strcpy(buf, tempbuf);
-  mem_free(tempbuf);
+  strcpy(buf, tempbuf.get());
 
   return 1;
 }

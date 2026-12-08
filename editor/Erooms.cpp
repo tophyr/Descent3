@@ -771,7 +771,7 @@ int FindRoomName(char *name) {
   ASSERT(name != nullptr);
 
   for (int i = FIRST_PALETTE_ROOM; i < FIRST_PALETTE_ROOM + MAX_PALETTE_ROOMS; i++)
-    if (Rooms[i].used && Rooms[i].name && !stricmp(name, Rooms[i].name))
+    if (Rooms[i].used && Rooms[i].name && !stricmp(name, Rooms[i].name.get()))
       return i;
 
   return -1;
@@ -1956,8 +1956,7 @@ void CopyRoom(room *destp, room *srcp) {
 
   // Copy doorway info
   if (srcp->doorway_data) {
-    destp->doorway_data = mem_rmalloc<doorway>();
-    *destp->doorway_data = *srcp->doorway_data;
+    destp->doorway_data = std::make_unique<doorway>(*srcp->doorway_data);
   }
 
   // Copy over the rest of the data
@@ -2522,9 +2521,7 @@ int FindTJoints(room *rp) {
 
 // Counts the number of unique textures in a level, plus gives names of textures used
 void CountUniqueTextures() {
-  uint16_t *texture_tracking = (uint16_t *)mem_malloc(MAX_TEXTURES * 2);
-  ASSERT(texture_tracking);
-  memset(texture_tracking, 0, MAX_TEXTURES * 2);
+  auto texture_tracking = std::make_unique<uint16_t[]>(MAX_TEXTURES);
 
   for (int i = 0; i <= Highest_room_index; i++) {
     room *rp = &Rooms[i];
@@ -2579,8 +2576,6 @@ void CountUniqueTextures() {
                  (GameTextures[i].flags & TF_ANIMATED) ? "" : GameBitmaps[GameTextures[i].bm_handle].name);
     }
   }
-
-  mem_free(texture_tracking);
 }
 
 // Returns the number of soundsource objects that don't have a sound attached

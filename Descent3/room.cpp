@@ -438,7 +438,7 @@ void FreePaletteRooms();
 void InitRooms() {
   int i;
   for (i = 0; i < MAX_ROOMS + MAX_PALETTE_ROOMS; i++) {
-    memset(&Rooms[i], 0, sizeof(room));
+    Rooms[i] = room{};
     Rooms[i].objects = -1;     // DAJ
     Rooms[i].vis_effects = -1; // DAJ
   }
@@ -537,10 +537,10 @@ void InitRoom(room *rp, int nverts, int nfaces, int nportals) {
   rp->flags = 0;
   rp->objects = -1;
   rp->vis_effects = -1;
-  rp->volume_lights = nullptr;
+  rp->volume_lights.reset();
   rp->mirror_face = -1;
   rp->num_mirror_faces = 0;
-  rp->mirror_faces_list = nullptr;
+  rp->mirror_faces_list.reset();
   rp->room_change_flags = 0;
 
 #ifndef NEWEDITOR // the new editor must allow users to create a room from scratch
@@ -568,8 +568,7 @@ void InitRoom(room *rp, int nverts, int nfaces, int nportals) {
   ASSERT(rp->verts != nullptr);
 
   if (Katmai) {
-    rp->verts4 = mem_rmalloc<vector4>(nverts);
-    ASSERT(rp->verts4 != nullptr);
+    rp->verts4 = std::make_unique<vector4[]>(nverts);
   }
 
   rp->pulse_time = 0;
@@ -584,8 +583,8 @@ void InitRoom(room *rp, int nverts, int nfaces, int nportals) {
   // Default to no ambient sound
   rp->ambient_sound = -1;
 
-  rp->name = nullptr;
-  rp->doorway_data = nullptr;
+  rp->name.reset();
+  rp->doorway_data.reset();
 
   rp->env_reverb = 0; // reverb for sound system.
 
@@ -668,8 +667,7 @@ void FreeRoom(room *rp) {
   RoomMemFree(rp->portals);
   RoomMemFree(rp->verts);
 
-  if (Katmai )
-    mem_free(rp->verts4);
+  rp->verts4.reset();
 
   if (rp->num_bbf_regions) {
     for (i = 0; i < rp->num_bbf_regions; i++) {
@@ -686,17 +684,13 @@ void FreeRoom(room *rp) {
 
   BNode_FreeRoom(rp);
 
-  if (rp->volume_lights)
-    mem_free(rp->volume_lights);
+  rp->volume_lights.reset();
 
-  if (rp->name)
-    mem_free(rp->name);
+  rp->name.reset();
 
-  if (rp->doorway_data)
-    mem_free(rp->doorway_data);
+  rp->doorway_data.reset();
 
-  if (rp->mirror_faces_list)
-    mem_free(rp->mirror_faces_list);
+  rp->mirror_faces_list.reset();
 
   rp->used = 0;
 
@@ -933,10 +927,7 @@ void ClearVolumeLights(int roomnum) {
 
   ASSERT(!(Rooms[roomnum].flags & RF_EXTERNAL));
 
-  if (Rooms[roomnum].volume_lights) {
-    mem_free(Rooms[roomnum].volume_lights);
-    Rooms[roomnum].volume_lights = nullptr;
-  }
+  Rooms[roomnum].volume_lights.reset();
 }
 
 // Removes all room volume lights from memory

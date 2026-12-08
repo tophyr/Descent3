@@ -182,6 +182,7 @@
 #include <algorithm>
 #include <cstring>
 #include <filesystem>
+#include <memory>
 
 #include "gamesave.h"
 #include "cfile.h"
@@ -585,7 +586,7 @@ int LGSRooms(CFILE *fp) {
 
       // load doorway info
       if (Rooms[i].flags & RF_DOOR) {
-        doorway *dp = Rooms[i].doorway_data;
+        doorway *dp = Rooms[i].doorway_data.get();
         ASSERT(dp != nullptr);
         gs_ReadByte(fp, dp->state);
         gs_ReadByte(fp, dp->flags);
@@ -829,7 +830,7 @@ int LGSObjects(CFILE *fp, int version) {
   int i, j, highest_index;
   int max_terr;
 
-  auto objmat = mem_rmalloc<matrix>(MAX_OBJECTS);
+  auto objmat = std::make_unique<matrix[]>(MAX_OBJECTS);
 
   Osiris_DisableCreateEvents();
   // we must reset some data before continuing.
@@ -1424,8 +1425,6 @@ lgsobjs_fail:
   Osiris_EnableCreateEvents();
 
 done:;
-
-  mem_free(objmat);
 
   return retval;
 }

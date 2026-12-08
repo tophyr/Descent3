@@ -121,6 +121,7 @@
 #include <cstdio>
 #include <future>
 #include <fstream>
+#include <memory>
 
 #include "mem.h"
 #include "args.h"
@@ -726,21 +727,21 @@ static int msn_ExtractZipFile(const std::filesystem::path &zipfilename, const st
     Descent->defer();
     process_file = true;
 
-    LOG_DEBUG.printf("Processing: %s", ze->name);
+    LOG_DEBUG.printf("Processing: %s", ze->name.get());
 
     if (ze->compression_method == 0x0000 || ze->compression_method == 0x0008) {
-      char *rfile = strrchr(ze->name, '/');
+      char *rfile = strrchr(ze->name.get(), '/');
       if (rfile)
         rfile++;
       else
-        rfile = ze->name;
+        rfile = ze->name.get();
 
       snprintf(buffer, sizeof(buffer), "%s %s...", (ze->compression_method == 0x0000) ? "Extracting" : "Inflating",
                rfile);
       console.puts(GR_GREEN, buffer);
 
       // create the filename for this file
-      _get_zipfilename(output_filename, mission_directory, ze->name);
+      _get_zipfilename(output_filename, mission_directory, ze->name.get());
 
       if (cfexist(output_filename)) {
         snprintf(buffer, sizeof(buffer), "%s already exists. Overwrite?", output_filename);
@@ -785,7 +786,7 @@ static int msn_ExtractZipFile(const std::filesystem::path &zipfilename, const st
             console.puts(GR_GREEN, "CRC OK");
 
             // check to see if we extracted our mn3
-            if (CompareZipFileName(ze->name, PATH_TO_CSTR(mn3name))) {
+            if (CompareZipFileName(ze->name.get(), PATH_TO_CSTR(mn3name))) {
               found_mn3 = true;
             }
           } else {
@@ -796,7 +797,7 @@ static int msn_ExtractZipFile(const std::filesystem::path &zipfilename, const st
       }
 
     } else {
-      LOG_WARNING.printf("Unsupported compression for file (%s)", ze->name);
+      LOG_WARNING.printf("Unsupported compression for file (%s)", ze->name.get());
       console.puts(GR_GREEN, "Unsupported compression!!");
     }
 
@@ -828,15 +829,14 @@ int CheckGetD3M(char *d3m) {
 
   char modurl[MAX_MISSION_URL_LEN + 1];
   char *lowurl;
-  char *fixedd3m = nullptr;
 
   if (cfexist(d3m) || cfexist(std::filesystem::path(LocalD3Dir) / "netgames" / d3m)) {
     return 1;
   }
 
   // Now we need to replace evil spaces with underscores, so the downloader will work
-  fixedd3m = mem_strdup(d3m);
-  char *p = fixedd3m;
+  auto fixedd3m = mem_strdup_unique(d3m);
+  char *p = fixedd3m.get();
   while (*p) {
     if (*p == ' ') {
       *p = '_';
@@ -851,18 +851,16 @@ int CheckGetD3M(char *d3m) {
     strcpy(modurl, GameArgs[iurlbase + 1]);
   }
 
-  strcat(modurl, fixedd3m);
+  strcat(modurl, fixedd3m.get());
 
   lowurl = mem_strdup(_strlwr(modurl));
   LOG_DEBUG.printf("Downloading mod file from %s", modurl);
 
   if (ModDownloadWithStatus(modurl, d3m)) {
-    mem_free(fixedd3m);
     return 1;
   }
 
   mem_free(lowurl);
-  mem_free(fixedd3m);
   return 0;
 #endif
 }

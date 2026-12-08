@@ -137,6 +137,8 @@
 // DoorwayDialog.cpp : implementation file
 //
 
+#include <memory>
+
 #include "stdafx.h"
 #include "editor.h"
 #include "DoorwayDialog.h"
@@ -302,7 +304,7 @@ void CDoorwayDialog::UpdateDialog() {
     sprintf(str, "Door:  %s        ", last_name);
     ebox->SetWindowText(str);
 
-    doorway *dw = Rooms[Current_door_room].doorway_data;
+    doorway *dw = Rooms[Current_door_room].doorway_data.get();
 
     sprintf(str, "%.2f", dw->position);
     ebox = (CEdit *)GetDlgItem(IDC_DOORWAY_POS_EDIT);
@@ -393,8 +395,8 @@ void CDoorwayDialog::DrawDoorwayDoorPic() {
   for (int i = 0; i < 30; i++)
     norm_angles[i] = 0;
 
-  grViewport *vport = new grViewport(&m_DoorSurf);
-  StartEditorFrame(vport, &view_vector, &id_matrix, D3_DEFAULT_ZOOM);
+  auto vport = std::make_unique<grViewport>(&m_DoorSurf);
+  StartEditorFrame(vport.get(), &view_vector, &id_matrix, D3_DEFAULT_ZOOM);
   DrawPolygonModel(&zero_vector, &id_matrix, bm_handle, norm_angles, 0, 1.0, 1.0, 1.0);
   EndEditorFrame();
 
@@ -402,7 +404,7 @@ void CDoorwayDialog::DrawDoorwayDoorPic() {
   y = rect.top + ((rect.bottom - rect.top) / 2) - m_DoorSurf.height() / 2;
   Desktop_surf->blt(0, 0, &m_DoorSurf);
 
-  delete vport;
+  vport.reset();
   m_DoorSurf.free();
   Desktop_surf->attach_to_window(0);
 }
@@ -460,7 +462,7 @@ void CDoorwayDialog::OnDoorwayLocked() {
   if (Current_door_room == -1)
     return;
 
-  doorway *dp = Rooms[Current_door_room].doorway_data;
+  doorway *dp = Rooms[Current_door_room].doorway_data.get();
 
   ASSERT(dp != nullptr);
 
@@ -481,7 +483,7 @@ void CDoorwayDialog::OnKeyCheck(int id, int keynum) {
   if (Current_door_room == -1)
     return;
 
-  doorway *dp = Rooms[Current_door_room].doorway_data;
+  doorway *dp = Rooms[Current_door_room].doorway_data.get();
 
   ASSERT(dp != nullptr);
 
@@ -519,7 +521,7 @@ void CDoorwayDialog::OnDoorwayAuto() {
   if (Current_door_room == -1)
     return;
 
-  doorway *dp = Rooms[Current_door_room].doorway_data;
+  doorway *dp = Rooms[Current_door_room].doorway_data.get();
 
   ASSERT(dp != nullptr);
 
@@ -535,7 +537,7 @@ void CDoorwayDialog::OnKillfocusDoorwayPosEdit() {
   if (Current_door_room == -1)
     return;
 
-  doorway *dp = Rooms[Current_door_room].doorway_data;
+  doorway *dp = Rooms[Current_door_room].doorway_data.get();
 
   ASSERT(dp != nullptr);
 
@@ -562,7 +564,7 @@ void CDoorwayDialog::OnKillfocusDoorwayHitpointEdit() {
   if (Current_door_room == -1)
     return;
 
-  doorway *dp = Rooms[Current_door_room].doorway_data;
+  doorway *dp = Rooms[Current_door_room].doorway_data.get();
 
   ASSERT(dp != nullptr);
 
@@ -582,7 +584,7 @@ void CDoorwayDialog::OnDoorwayKeyAll() {
   if (Current_door_room == -1)
     return;
 
-  doorway *dp = Rooms[Current_door_room].doorway_data;
+  doorway *dp = Rooms[Current_door_room].doorway_data.get();
 
   ASSERT(dp != nullptr);
 
@@ -600,7 +602,7 @@ void CDoorwayDialog::OnDoorwayKeyOnlyOne() {
   if (Current_door_room == -1)
     return;
 
-  doorway *dp = Rooms[Current_door_room].doorway_data;
+  doorway *dp = Rooms[Current_door_room].doorway_data.get();
 
   ASSERT(dp != nullptr);
 
@@ -618,7 +620,7 @@ void CDoorwayDialog::OnDoorwayGBIgnoreLocked() {
   if (Current_door_room == -1)
     return;
 
-  doorway *dp = Rooms[Current_door_room].doorway_data;
+  doorway *dp = Rooms[Current_door_room].doorway_data.get();
 
   ASSERT(dp != nullptr);
 

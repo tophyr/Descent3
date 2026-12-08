@@ -267,6 +267,7 @@
 
 #include <cstdio>
 #include <filesystem>
+#include <memory>
 
 #include "cfile.h"
 #include "ddio.h"
@@ -405,10 +406,10 @@ void DemoWriteHeader() {
   // Next is the version
   cf_WriteShort(Demo_cfp, GAMESAVE_VERSION);
   // Write the mission filename
-  if (Current_mission.filename && (stricmp("d3_2.mn3", Current_mission.filename) == 0)) {
+  if (Current_mission.filename && (stricmp("d3_2.mn3", Current_mission.filename.get()) == 0)) {
     cf_WriteString(Demo_cfp, "d3.mn3");
   } else {
-    cf_WriteString(Demo_cfp, Current_mission.filename ? Current_mission.filename : "");
+    cf_WriteString(Demo_cfp, Current_mission.filename ? Current_mission.filename.get() : "");
   }
 
   // Level number
@@ -1696,7 +1697,6 @@ void DemoReadPersistantHUDMessage() {
   float time;
   int flags;
   int sound_index;
-  char *fmt;
 
   color = (uint32_t)cf_ReadInt(Demo_cfp);
   x = cf_ReadInt(Demo_cfp);
@@ -1705,10 +1705,9 @@ void DemoReadPersistantHUDMessage() {
   flags = cf_ReadInt(Demo_cfp);
   sound_index = cf_ReadInt(Demo_cfp);
   int msglen = cf_ReadShort(Demo_cfp);
-  fmt = mem_rmalloc<char>(msglen);
-  cf_ReadBytes((uint8_t *)fmt, msglen, Demo_cfp);
-  AddPersistentHUDMessage(color, x, y, time, flags, sound_index, fmt);
-  mem_free(fmt);
+  auto fmt = std::make_unique<char[]>(msglen);
+  cf_ReadBytes((uint8_t *)fmt.get(), msglen, Demo_cfp);
+  AddPersistentHUDMessage(color, x, y, time, flags, sound_index, fmt.get());
 }
 
 void DemoWriteSetObjDead(object *obj) {

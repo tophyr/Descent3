@@ -128,6 +128,7 @@
 #include "objinit.h"
 #include "soundload.h"
 #include "mem.h"
+#include "log.h"
 
 #ifdef _DEBUG
 #define new DEBUG_NEW
@@ -218,21 +219,13 @@ bool VerifyDoorModel(int handle) {
         return 0;
       }
 
-      // check polygons in the shell.  we do this by copying the poly face into a room
-      room check_room;
-      face check_face;
-
-      check_room.verts = sm->verts;
-      check_room.faces = &check_face;
-
+      // check polygons in the shell by computing each poly face's normal from the model's verts
       for (int f = 0; f < sm->num_faces; f++) {
         polyface *polyface = &sm->faces[f];
+        vector normal;
 
-        // copy polygon face into the room face
-        check_face.num_verts = polyface->nverts;
-        check_face.face_verts = polyface->vertnums;
-
-        if (!ComputeFaceNormal(&check_room, 0)) {
+        if (!ComputeNormal(&normal, polyface->nverts, polyface->vertnums, sm->verts.get())) {
+          LOG_WARNING.printf("Warning: Low precision normal for room:face = %d:%d", -1, 0);
           OutrageMessageBox("Invalid door model: Face %d in shell has bad normal.", f);
           return 0;
         }
@@ -494,8 +487,8 @@ void CWorldObjectsDoorDialog::UpdateDoorView(void) {
   vm_AnglesToMatrix(&rot_matrix, 0, spin_frame * 400, 0);
 
   m_DoorSurf.create(128, 128, BPP_16);
-  grViewport *vport = new grViewport(&m_DoorSurf);
-  StartEditorFrame(vport, &view_vector, &id_matrix, D3_DEFAULT_ZOOM);
+  auto vport = std::make_unique<grViewport>(&m_DoorSurf);
+  StartEditorFrame(vport.get(), &view_vector, &id_matrix, D3_DEFAULT_ZOOM);
   DrawPolygonModel(&zero_vector, &rot_matrix, bm_handle, norm_angles, 0, 1.0, 1.0, 1.0);
   EndEditorFrame();
 
@@ -503,7 +496,7 @@ void CWorldObjectsDoorDialog::UpdateDoorView(void) {
   y = rect.top + ((rect.bottom - rect.top) / 2) - m_DoorSurf.height() / 2;
   Desktop_surf->blt(x, y, &m_DoorSurf);
 
-  delete vport;
+  vport.reset();
   m_DoorSurf.free();
 }
 
@@ -634,24 +627,22 @@ void CWorldObjectsDoorDialog::OnDeleteDoor() {
 // Returns true if got new name, false if cancelled.
 // the data in buf not changed if cancel is pressed
 bool InputDoorName(char *buf, int len, char *title, char *prompt, CWnd *wnd) {
-  char *tempbuf = mem_rmalloc<char>(len);
+  auto tempbuf = std::make_unique<char[]>(len);
 
-  strcpy(tempbuf, buf);
+  strcpy(tempbuf.get(), buf);
 
 try_again:
 
-  if (!InputString(tempbuf, len, title, prompt, wnd)) {
-    mem_free(tempbuf);
+  if (!InputString(tempbuf.get(), len, title, prompt, wnd)) {
     return 0;
   }
 
-  if (FindDoorName(tempbuf) != -1) {
+  if (FindDoorName(tempbuf.get()) != -1) {
     OutrageMessageBox("The name you specified is already in use.  Enter another name.");
     goto try_again;
   }
 
-  strcpy(buf, tempbuf);
-  mem_free(tempbuf);
+  strcpy(buf, tempbuf.get());
 
   return 1;
 }

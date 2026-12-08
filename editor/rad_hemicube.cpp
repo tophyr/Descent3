@@ -174,7 +174,7 @@ void CalculateFormFactorsHemiCube() {
         }
       }
 
-      SumDeltas(rad_FormFactors, i);
+      SumDeltas(rad_FormFactors.get(), i);
       EndHemicubeDrawing(i);
     }
   }
@@ -239,15 +239,11 @@ void InitHemicube(int resolution) {
   rad_Hemicube.ff_res = resolution;
   rad_Hemicube.grid_dim = resolution / 2;
 
-  rad_Hemicube.id_grid = (int *)mem_malloc(rad_Hemicube.ff_res * rad_Hemicube.ff_res * sizeof(int));
-  ASSERT(rad_Hemicube.id_grid != nullptr);
-  rad_Hemicube.depth_grid = (float *)mem_malloc(rad_Hemicube.ff_res * rad_Hemicube.ff_res * sizeof(float));
-  ASSERT(rad_Hemicube.depth_grid != nullptr);
+  rad_Hemicube.id_grid = std::make_unique<int[]>(rad_Hemicube.ff_res * rad_Hemicube.ff_res);
+  rad_Hemicube.depth_grid = std::make_unique<float[]>(rad_Hemicube.ff_res * rad_Hemicube.ff_res);
 
-  rad_Hemicube.top_array = (float *)mem_malloc(rad_Hemicube.grid_dim * rad_Hemicube.grid_dim * sizeof(float));
-  ASSERT(rad_Hemicube.top_array != nullptr);
-  rad_Hemicube.side_array = (float *)mem_malloc(rad_Hemicube.grid_dim * rad_Hemicube.grid_dim * sizeof(float));
-  ASSERT(rad_Hemicube.side_array != nullptr);
+  rad_Hemicube.top_array = std::make_unique<float[]>(rad_Hemicube.grid_dim * rad_Hemicube.grid_dim);
+  rad_Hemicube.side_array = std::make_unique<float[]>(rad_Hemicube.grid_dim * rad_Hemicube.grid_dim);
 
   CalculateDeltaFormFactors();
 
@@ -260,10 +256,10 @@ void CloseHemicube() {
   delete rad_Hemicube.vport;
   rad_Hemicube.drawing_surface.free();
 
-  mem_free(rad_Hemicube.depth_grid);
-  mem_free(rad_Hemicube.id_grid);
-  mem_free(rad_Hemicube.side_array);
-  mem_free(rad_Hemicube.top_array);
+  rad_Hemicube.depth_grid.reset();
+  rad_Hemicube.id_grid.reset();
+  rad_Hemicube.side_array.reset();
+  rad_Hemicube.top_array.reset();
 
   rad_Drawing = 0;
 }

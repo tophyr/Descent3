@@ -1305,7 +1305,7 @@
 #include "editor/editor_lighting.h"
 #endif
 
-MD5 *Level_md5 = nullptr;
+std::unique_ptr<MD5> Level_md5;
 
 char *LocalizeLevelName(char *level);
 
@@ -2438,12 +2438,12 @@ int ReadRoom(CFILE *ifile, room *rp, int version) {
   InitRoom(rp, nverts, nfaces, nportals);
 
   // Get room name
-  rp->name = nullptr;
+  rp->name.reset();
   if (version >= 96) {
     char tempname[ROOM_NAME_LEN + 1];
     cf_ReadString(tempname, sizeof(tempname), ifile);
     if (strlen(tempname)) {
-      rp->name = mem_strdup(tempname);
+      rp->name = mem_strdup_unique(tempname);
     }
   }
 
@@ -2563,13 +2563,12 @@ int ReadRoom(CFILE *ifile, room *rp, int version) {
       int size = w * h * d;
 
       if (size) {
+        rp->volume_lights = std::make_unique<uint8_t[]>(size);
+      } else {
+        rp->volume_lights.reset();
+      }
 
-        rp->volume_lights = mem_rmalloc<uint8_t>(size);
-        ASSERT(rp->volume_lights); // ran out of memory!
-      } else
-        rp->volume_lights = nullptr;
-
-      ReadCompressionByte(ifile, rp->volume_lights, w * h * d);
+      ReadCompressionByte(ifile, rp->volume_lights.get(), w * h * d);
 
       rp->volume_width = w;
       rp->volume_height = h;
@@ -2694,7 +2693,7 @@ void ReadNewLightmapChunk(CFILE *fp, int version) {
     return;
   }
 
-  uint16_t *lightmap_remap = mem_rmalloc<uint16_t>(MAX_LIGHTMAPS);
+  auto lightmap_remap = std::make_unique<uint16_t[]>(MAX_LIGHTMAPS);
 
   nummaps = cf_ReadInt(fp);
 
@@ -2776,8 +2775,6 @@ void ReadNewLightmapChunk(CFILE *fp, int version) {
       LightmapInfo[lmi].normal = norm;
     }
   }
-
-  mem_free(lightmap_remap);
 }
 
 // Reads info about our lightmaps
@@ -2790,11 +2787,10 @@ void ReadLightmapChunk(CFILE *fp, int version) {
 
   int nummaps;
   int i, t;
-  uint16_t *ded_dummy_data = nullptr;
+  std::unique_ptr<uint16_t[]> ded_dummy_data;
 
   if (Dedicated_server) {
-    ded_dummy_data = (uint16_t *)mem_malloc(128 * 128 * 2);
-    ASSERT(ded_dummy_data);
+    ded_dummy_data = std::make_unique<uint16_t[]>(128 * 128);
   }
 
   nummaps = cf_ReadInt(fp);
@@ -2860,7 +2856,7 @@ void ReadLightmapChunk(CFILE *fp, int version) {
     uint16_t *data;
 
     if (Dedicated_server)
-      data = ded_dummy_data;
+      data = ded_dummy_data.get();
     else
       data = (uint16_t *)lm_data(LightmapInfo[lmi].lm_handle);
 
@@ -2890,10 +2886,6 @@ void ReadLightmapChunk(CFILE *fp, int version) {
       }
     }
   }
-
-  // Free dummy data for dedicated server
-  if (Dedicated_server)
-    mem_free(ded_dummy_data);
 }
 
 // Reads information about the terrain mesh
@@ -2904,15 +2896,13 @@ void ReadTerrainHeightChunk(CFILE *fp, int version) {
     for (i = 0; i < TERRAIN_DEPTH * TERRAIN_WIDTH; i++)
       Terrain_seg[i].ypos = cf_ReadByte(fp);
   } else {
-    uint8_t *byte_vals = (uint8_t *)mem_malloc(TERRAIN_DEPTH * TERRAIN_WIDTH);
-    ReadCompressionByte(fp, byte_vals, TERRAIN_DEPTH * TERRAIN_WIDTH);
+    auto byte_vals = std::make_unique<uint8_t[]>(TERRAIN_DEPTH * TERRAIN_WIDTH);
+    ReadCompressionByte(fp, byte_vals.get(), TERRAIN_DEPTH * TERRAIN_WIDTH);
 
     for (i = 0; i < TERRAIN_DEPTH * TERRAIN_WIDTH; i++) {
       Terrain_seg[i].ypos = byte_vals[i];
       AppendToLevelChecksum(Terrain_seg[i].ypos);
     }
-
-    mem_free(byte_vals);
   }
 }
 
@@ -2927,7 +2917,7 @@ void ReadGamePathsChunk(CFILE *fp, int version) {
   for (i = 0; i < Num_game_paths; i++) {
     GamePaths[i].used = 1;
     GamePaths[i].name[0] = 0;
-    GamePaths[i].pathnodes = mem_rmalloc<node>(MAX_NODES_PER_PATH);
+    GamePaths[i].pathnodes = std::make_unique<node[]>(MAX_NODES_PER_PATH);
     GamePaths[i].flags = 0;
 
     // Read in the path's info
@@ -3196,7 +3186,7 @@ void ReadMatcenChunk(CFILE *fp, int version) {
 
   Num_matcens = cf_ReadInt(fp);
   for (i = 0; i < Num_matcens; i++) {
-    Matcen[i] = new matcen;
+    Matcen[i] = std::make_unique<matcen>();
     Matcen[i]->LoadData(fp);
   }
 }
@@ -3339,31 +3329,31 @@ void ReadTerrainSkyAndLightChunk(CFILE *fp, int version) {
         Terrain_dynamic_table[i] = cf_ReadByte(fp);
     }
   } else {
-    uint8_t *byte_vals = (uint8_t *)mem_malloc(TERRAIN_DEPTH * TERRAIN_WIDTH);
+    auto byte_vals = std::make_unique<uint8_t[]>(TERRAIN_DEPTH * TERRAIN_WIDTH);
 
-    ReadCompressionByte(fp, byte_vals, TERRAIN_DEPTH * TERRAIN_WIDTH);
+    ReadCompressionByte(fp, byte_vals.get(), TERRAIN_DEPTH * TERRAIN_WIDTH);
     for (i = 0; i < TERRAIN_DEPTH * TERRAIN_WIDTH; i++)
       Terrain_seg[i].l = byte_vals[i];
 
-    ReadCompressionByte(fp, byte_vals, TERRAIN_DEPTH * TERRAIN_WIDTH);
+    ReadCompressionByte(fp, byte_vals.get(), TERRAIN_DEPTH * TERRAIN_WIDTH);
     for (i = 0; i < TERRAIN_DEPTH * TERRAIN_WIDTH; i++)
       Terrain_seg[i].r = byte_vals[i];
 
-    ReadCompressionByte(fp, byte_vals, TERRAIN_DEPTH * TERRAIN_WIDTH);
+    ReadCompressionByte(fp, byte_vals.get(), TERRAIN_DEPTH * TERRAIN_WIDTH);
     for (i = 0; i < TERRAIN_DEPTH * TERRAIN_WIDTH; i++)
       Terrain_seg[i].g = byte_vals[i];
 
-    ReadCompressionByte(fp, byte_vals, TERRAIN_DEPTH * TERRAIN_WIDTH);
+    ReadCompressionByte(fp, byte_vals.get(), TERRAIN_DEPTH * TERRAIN_WIDTH);
     for (i = 0; i < TERRAIN_DEPTH * TERRAIN_WIDTH; i++)
       Terrain_seg[i].b = byte_vals[i];
 
-    ReadCompressionByte(fp, byte_vals, TERRAIN_DEPTH * TERRAIN_WIDTH);
+    ReadCompressionByte(fp, byte_vals.get(), TERRAIN_DEPTH * TERRAIN_WIDTH);
     for (i = 0; i < TERRAIN_DEPTH * TERRAIN_WIDTH; i++)
       Terrain_dynamic_table[i] = byte_vals[i];
 
     if (version >= 72) {
       Terrain_occlusion_checksum = cf_ReadInt(fp);
-      ReadCompressionByte(fp, byte_vals, OCCLUSION_SIZE * OCCLUSION_SIZE * 32);
+      ReadCompressionByte(fp, byte_vals.get(), OCCLUSION_SIZE * OCCLUSION_SIZE * 32);
       for (i = 0; i < OCCLUSION_SIZE * OCCLUSION_SIZE * 32; i++) {
         int row = i / 32;
         int column = i % 32;
@@ -3371,8 +3361,6 @@ void ReadTerrainSkyAndLightChunk(CFILE *fp, int version) {
         Terrain_occlusion_map[row][column] = byte_vals[i];
       }
     }
-
-    mem_free(byte_vals);
   }
 }
 
@@ -3403,16 +3391,16 @@ void ReadTerrainTmapFlagChunk(CFILE *fp, int version) {
       }
     }
   } else {
-    uint8_t *byte_vals = (uint8_t *)mem_malloc(TERRAIN_DEPTH * TERRAIN_WIDTH);
-    uint16_t *short_vals = (uint16_t *)mem_malloc(2 * TERRAIN_DEPTH * TERRAIN_WIDTH);
+    auto byte_vals = std::make_unique<uint8_t[]>(TERRAIN_DEPTH * TERRAIN_WIDTH);
+    auto short_vals = std::make_unique<uint16_t[]>(TERRAIN_DEPTH * TERRAIN_WIDTH);
 
     if (version < 102) {
       // Read tmap1
-      ReadCompressionShort(fp, short_vals, TERRAIN_DEPTH * TERRAIN_WIDTH);
+      ReadCompressionShort(fp, short_vals.get(), TERRAIN_DEPTH * TERRAIN_WIDTH);
       // Read tmap2
-      ReadCompressionShort(fp, short_vals, TERRAIN_DEPTH * TERRAIN_WIDTH);
+      ReadCompressionShort(fp, short_vals.get(), TERRAIN_DEPTH * TERRAIN_WIDTH);
     } else {
-      ReadCompressionShort(fp, short_vals, TERRAIN_TEX_DEPTH * TERRAIN_TEX_WIDTH);
+      ReadCompressionShort(fp, short_vals.get(), TERRAIN_TEX_DEPTH * TERRAIN_TEX_WIDTH);
       for (i = 0; i < TERRAIN_TEX_DEPTH * TERRAIN_TEX_WIDTH; i++) {
         Terrain_tex_seg[i].tex_index = texture_xlate[short_vals[i]];
 
@@ -3422,7 +3410,7 @@ void ReadTerrainTmapFlagChunk(CFILE *fp, int version) {
         }
       }
 
-      ReadCompressionByte(fp, byte_vals, TERRAIN_TEX_DEPTH * TERRAIN_TEX_WIDTH);
+      ReadCompressionByte(fp, byte_vals.get(), TERRAIN_TEX_DEPTH * TERRAIN_TEX_WIDTH);
       for (i = 0; i < TERRAIN_TEX_DEPTH * TERRAIN_TEX_WIDTH; i++) {
         Terrain_tex_seg[i].rotation = byte_vals[i];
         if ((Terrain_tex_seg[i].rotation >> 4) == 0)
@@ -3431,20 +3419,17 @@ void ReadTerrainTmapFlagChunk(CFILE *fp, int version) {
     }
 
     // Read flags
-    ReadCompressionByte(fp, byte_vals, TERRAIN_DEPTH * TERRAIN_WIDTH);
+    ReadCompressionByte(fp, byte_vals.get(), TERRAIN_DEPTH * TERRAIN_WIDTH);
     for (i = 0; i < TERRAIN_DEPTH * TERRAIN_WIDTH; i++)
       Terrain_seg[i].flags = byte_vals[i];
 
     if (version < 102) {
       // Read rotation_factor
-      ReadCompressionByte(fp, byte_vals, TERRAIN_DEPTH * TERRAIN_WIDTH);
+      ReadCompressionByte(fp, byte_vals.get(), TERRAIN_DEPTH * TERRAIN_WIDTH);
 
       // Read tile_factor
-      ReadCompressionByte(fp, byte_vals, TERRAIN_DEPTH * TERRAIN_WIDTH);
+      ReadCompressionByte(fp, byte_vals.get(), TERRAIN_DEPTH * TERRAIN_WIDTH);
     }
-
-    mem_free(byte_vals);
-    mem_free(short_vals);
   }
 }
 
@@ -3950,7 +3935,9 @@ int LoadLevel(char *filename, void (*cb_fn)(const char *, int, int)) {
         InitDefaultBSP();
 
         BSPChecksum = cf_ReadInt(ifile);
-        LoadBSPNode(ifile, &MineBSP.root);
+        std::unique_ptr<bspnode> root;
+        LoadBSPNode(ifile, root);
+        MineBSP.root = root.release();
       } else if (ISCHUNK(CHUNK_TERRAIN_SOUND)) {
         int n_bands = cf_ReadInt(ifile);
         for (int b = 0; b < n_bands; b++) {
@@ -4136,13 +4123,8 @@ int LoadLevel(char *filename, void (*cb_fn)(const char *, int, int)) {
   // share 1 lightmap
 
   if (version >= 34 && !Dedicated_server) {
-    uint8_t *lightmap_spoken_for = mem_rmalloc<uint8_t>(MAX_LIGHTMAPS);
-    uint8_t *free_lightmap_info = mem_rmalloc<uint8_t>(MAX_LIGHTMAP_INFOS);
-    ASSERT(lightmap_spoken_for);
-    memset(lightmap_spoken_for, 0, MAX_LIGHTMAPS);
-
-    ASSERT(free_lightmap_info);
-    memset(free_lightmap_info, 0, MAX_LIGHTMAP_INFOS);
+    auto lightmap_spoken_for = std::make_unique<uint8_t[]>(MAX_LIGHTMAPS);
+    auto free_lightmap_info = std::make_unique<uint8_t[]>(MAX_LIGHTMAP_INFOS);
 
     for (i = 0; i < Num_lightmap_infos_read; i++) {
       int index = LightmapInfoRemap[i];
@@ -4173,9 +4155,6 @@ int LoadLevel(char *filename, void (*cb_fn)(const char *, int, int)) {
       if (free_lightmap_info[i])
         FreeLightmapInfo(i);
     }
-
-    mem_free(lightmap_spoken_for);
-    mem_free(free_lightmap_info);
   }
 
   VerifyObjectList();
@@ -4442,7 +4421,7 @@ int WriteRoom(CFILE *ofile, room *rp) {
   cf_WriteInt(ofile, rp->num_portals);
 
   // Write name
-  cf_WriteString(ofile, rp->name ? rp->name : "");
+  cf_WriteString(ofile, rp->name ? rp->name.get() : "");
 
   // Write out the path point
   cf_WriteVector(ofile, &rp->path_pnt);
@@ -4472,7 +4451,7 @@ int WriteRoom(CFILE *ofile, room *rp) {
 
   // Save doorway data if this room has a door
   if (rp->flags & RF_DOOR) {
-    doorway *dp = rp->doorway_data;
+    doorway *dp = rp->doorway_data.get();
 
     cf_WriteByte(ofile, dp->flags);
     cf_WriteByte(ofile, dp->keys_needed);
@@ -4492,7 +4471,7 @@ int WriteRoom(CFILE *ofile, room *rp) {
     cf_WriteInt(ofile, h);
     cf_WriteInt(ofile, d);
 
-    CheckToWriteCompressByte(ofile, rp->volume_lights, w * h * d);
+    CheckToWriteCompressByte(ofile, rp->volume_lights.get(), w * h * d);
   }
 
   cf_WriteFloat(ofile, rp->fog_depth);
