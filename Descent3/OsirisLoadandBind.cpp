@@ -2844,7 +2844,7 @@ void *Osiris_AllocateMemory(tOSIRISMEMCHUNK *mc) {
 
   // setup the data
   auto curr = std::make_unique<tOSIRISMEMNODE>();
-  curr->memory = std::unique_ptr<uint8_t[]>(new uint8_t[mc->size]);
+  curr->memory = std::make_unique<uint8_t[]>(mc->size);
   memcpy(&curr->chunk_id, mc, sizeof(tOSIRISMEMCHUNK));
 
   // the script only borrows the memory; the list keeps ownership
@@ -3295,7 +3295,7 @@ void Osiris_RestoreOMMS(CFILE *file) {
     int length = cf_ReadByte(file);
     if (length) {
       // zero-filled, so the name is terminated
-      currhash->script_name.reset(new char[length + 1]);
+      currhash->script_name = std::make_unique<char[]>(length + 1);
       cf_ReadBytes((uint8_t *)currhash->script_name.get(), length, file);
     }
 
@@ -3519,7 +3519,7 @@ OMMSHANDLE Osiris_OMMS_Malloc(size_t amount_of_memory, uint32_t unique_identifie
   }
 
   // we need to allocate the memory
-  node->memory_ptr.reset(new uint8_t[amount_of_memory]);
+  node->memory_ptr = std::make_unique<uint8_t[]>(amount_of_memory);
 
   node->size_of_memory = amount_of_memory;
   node->unique_id = unique_identifier;

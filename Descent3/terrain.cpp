@@ -964,9 +964,9 @@ void InitTerrain(void) {
 
   // Setup stuff for rendering
   if (!Dedicated_server) {
-    Terrain_rotate_list = std::unique_ptr<uint16_t[]>(new uint16_t[TERRAIN_WIDTH * TERRAIN_DEPTH]);
+    Terrain_rotate_list = std::make_unique<uint16_t[]>(TERRAIN_WIDTH * TERRAIN_DEPTH);
 
-    World_point_buffer = std::unique_ptr<g3Point[]>(new g3Point[TERRAIN_WIDTH * TERRAIN_DEPTH]);
+    World_point_buffer = std::make_unique<g3Point[]>(TERRAIN_WIDTH * TERRAIN_DEPTH);
 
     // Allocate space for lod delta tree and unique texture IDs
     for (i = 0; i < MAX_TERRAIN_LOD - 1; i++) {

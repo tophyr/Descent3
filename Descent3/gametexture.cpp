@@ -413,8 +413,7 @@ int AllocateProceduralForTexture(int handle) {
     w = h = 128;
   }
 
-  // no initializer: members not set below stay uninitialized
-  GameTextures[handle].procedural = std::unique_ptr<proc_struct>(new proc_struct);
+  GameTextures[handle].procedural = std::make_unique<proc_struct>();
 
   GameTextures[handle].procedural->last_evaluation_time = 0;
   GameTextures[handle].procedural->osc_time = 0;

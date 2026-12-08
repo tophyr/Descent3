@@ -233,7 +233,7 @@ std::unique_ptr<group> CopyGroup(int nrooms, int *roomnums, int attachroom, int 
   // Allocate group & room arrays
   auto g = std::make_unique<group>();
   g->nrooms = nrooms;
-  g->rooms = std::unique_ptr<room[]>(new room[nrooms]);
+  g->rooms = std::make_unique<room[]>(nrooms);
 
   // Initialize xlate list
   for (r = 0; r < MAX_ROOMS; r++)
@@ -281,7 +281,7 @@ std::unique_ptr<group> CopyGroup(int nrooms, int *roomnums, int attachroom, int 
     int objnum = 0;
 
     // Get memory for objects
-    g->objects = std::unique_ptr<object[]>(new object[n_objects]);
+    g->objects = std::make_unique<object[]>(n_objects);
 
     // Go through list of rooms & copy the objects
     for (r = 0; r < nrooms; r++) {
@@ -803,7 +803,7 @@ std::unique_ptr<group> LoadGroup(char *filename) {
 
     // Allocate objects array
     if (g->nobjects) {
-      g->objects = std::unique_ptr<object[]>(new object[g->nobjects]);
+      g->objects = std::make_unique<object[]>(g->nobjects);
     }
 
     // Allocate triggers array

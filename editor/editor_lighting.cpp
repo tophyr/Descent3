@@ -898,7 +898,7 @@ void DoRadiosityForRooms() {
 
       Rooms[roomnum].volume_lights = std::make_unique<uint8_t[]>(vw * vh * vd);
 
-      Volume_elements[roomnum] = std::unique_ptr<volume_element[]>(new volume_element[vw * vh * vd]);
+      Volume_elements[roomnum] = std::make_unique<volume_element[]>(vw * vh * vd);
 
       // Now go through and find all the valid spectra points
       float cur_z = Rooms[roomnum].min_xyz.z() + .1;
@@ -943,7 +943,7 @@ void DoRadiosityForRooms() {
 
   // Allocate enough memory to hold all surfaces
 
-  Light_surfaces = std::unique_ptr<rad_surface[]>(new rad_surface[facecount]);
+  Light_surfaces = std::make_unique<rad_surface[]>(facecount);
 
   // Set initial surface properties
   max_index = surface_index = 0;
@@ -1177,7 +1177,7 @@ void DoRadiosityForCurrentRoom(room *rp) {
 
   // Allocate enough memory to hold all surfaces
 
-  Light_surfaces = std::unique_ptr<rad_surface[]>(new rad_surface[facecount]);
+  Light_surfaces = std::make_unique<rad_surface[]>(facecount);
 
   // Set initial surface properties
   max_index = surface_index = 0;
@@ -1781,7 +1781,7 @@ void DoRadiosityForTerrain() {
   }
 
   for (i = 0; i < Terrain_sky.num_satellites; i++) {
-    TerrainLightSpeedup[i] = std::unique_ptr<uint8_t[]>(new uint8_t[TERRAIN_WIDTH * TERRAIN_DEPTH]);
+    TerrainLightSpeedup[i] = std::make_unique<uint8_t[]>(TERRAIN_WIDTH * TERRAIN_DEPTH);
   }
 
   if ((MessageBox(nullptr,
@@ -1817,7 +1817,7 @@ void DoRadiosityForTerrain() {
   terrain_sums[0] = std::make_unique<spectra[]>(TERRAIN_WIDTH * TERRAIN_DEPTH);
   terrain_sums[1] = std::make_unique<spectra[]>(TERRAIN_WIDTH * TERRAIN_DEPTH);
 
-  Light_surfaces = std::unique_ptr<rad_surface[]>(new rad_surface[total_surfaces]);
+  Light_surfaces = std::make_unique<rad_surface[]>(total_surfaces);
 
   // Setup radiosity surfaces
   if (!Ignore_terrain) {
