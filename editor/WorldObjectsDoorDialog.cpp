@@ -128,7 +128,6 @@
 #include "objinit.h"
 #include "soundload.h"
 #include "mem.h"
-#include "log.h"
 
 #ifdef _DEBUG
 #define new DEBUG_NEW
@@ -225,7 +224,6 @@ bool VerifyDoorModel(int handle) {
         vector normal;
 
         if (!ComputeNormal(&normal, polyface->nverts, polyface->vertnums, sm->verts.get())) {
-          LOG_WARNING.printf("Warning: Low precision normal for room:face = %d:%d", -1, 0);
           OutrageMessageBox("Invalid door model: Face %d in shell has bad normal.", f);
           return 0;
         }

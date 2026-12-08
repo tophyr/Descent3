@@ -3420,10 +3420,6 @@ void Osiris_OMMS_RemoveNode(tOMMSHashNode *root, uint32_t uid) {
   for (std::unique_ptr<tOMMSNode> *link = &root->root; *link; link = &(*link)->next) {
     if ((*link)->unique_id == uid) {
       LOG_DEBUG.printf("OMMS: deleting uid 0x%x", (*link)->unique_id);
-      if (link == &root->root) {
-        // removing the first node also drops the rest of the list, which is leaked
-        (void)(*link)->next.release();
-      }
       // unlink the matching node; this frees it and its memory
       *link = std::move((*link)->next);
       return;

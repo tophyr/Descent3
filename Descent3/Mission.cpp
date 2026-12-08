@@ -790,6 +790,7 @@ void ResetMission() {
 #if (defined(OEM) || defined(DEMO))
 bool DemoMission(int mode = 0) {
   tMission *msn = &Current_mission;
+  ResetMission(); // Reset everything.
   msn->cur_level = 1;
   msn->num_levels = 1;
   msn->levels.reserve(5);

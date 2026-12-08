@@ -3324,8 +3324,7 @@ int osipf_AIGetNearbyObjs(vector *pos, int init_roomnum, float rad, int *object_
   int i;
   int count = 0;
 
-  // A negative max_elements yields no buffer and no results
-  std::unique_ptr<int16_t[]> s_list(max_elements > 0 ? new int16_t[max_elements] : nullptr);
+  auto s_list = std::make_unique<int16_t[]>(max_elements);
 
   num_close = fvi_QuickDistObjectList(pos, init_roomnum, rad, s_list.get(), max_elements, f_lightmap_only,
                                       f_only_players_and_ais, f_include_non_collide_objects, f_stop_at_closed_doors);
