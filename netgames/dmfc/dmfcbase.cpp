@@ -1937,8 +1937,8 @@ int DMFCBase::GetTeamForNewPlayer(int player_num, int num_teams) {
     return -1; // place on the special "no team"
   }
 
-  // a negative count gets team 0 (make_unique would throw)
-  if (num_teams < 0)
+  // with no teams to count, team 0 is the answer (and a negative count must not reach make_unique)
+  if (num_teams <= 0)
     return 0;
 
   int i;
